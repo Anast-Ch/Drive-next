@@ -60,7 +60,6 @@ class CongratulationsActivity : AppCompatActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    // Намеренно пусто.
                 }
             }
         )

@@ -34,12 +34,10 @@ class GettingStartedActivity : AppCompatActivity() {
     }
 
     private fun openLogin() {
-        // finish() не вызываем: кнопка «Назад» на Login вернёт сюда
         startActivity(Intent(this, LoginActivity::class.java))
     }
 
     private fun openRegistration() {
-        // finish() не вызываем: кнопка «Назад» на регистрации вернёт сюда
         startActivity(Intent(this, SignUpStep1Activity::class.java))
     }
 }

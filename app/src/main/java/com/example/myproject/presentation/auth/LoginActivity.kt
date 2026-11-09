@@ -201,8 +201,7 @@ class LoginActivity : AppCompatActivity() {
         setLoading(true)
 
         handler.postDelayed({
-            // В реальном приложении тут был бы ID-токен от Google и ответ вашего сервера.
-            // Мы генерируем фейковый токен и сохраняем его в SharedPreferences.
+            // генерируем фейковый токен и сохраняем его в SharedPreferences.
             val fakeToken = "google_fake_token_" + UUID.randomUUID().toString()
             authPreferences.saveSession(fakeToken, FAKE_GOOGLE_EMAIL)
 
