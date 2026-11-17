@@ -11,7 +11,6 @@
     <color name="button_primary_background">#FF2A1246</color>
     <color name="button_primary_text">#FFFFFFFF</color>
     <color name="skip_button_text_color">#FF2A1246</color>
-
     <color name="text_label_color">#FF344054</color>
     <color name="text_secondary_color">#FF667085</color>
     <color name="stroke_color">#FFD0D5DD</color>
@@ -20,4 +19,11 @@
     <color name="button_primary_disabled">#FFBFB8C8</color>
     <color name="button_secondary_background">#FFFFFFFF</color>
     <color name="button_secondary_text">#FF344054</color>
+    <color name="divider_color">#FFEDEDED</color>
+    <color name="bottom_nav_active">#FF2A1246</color>
+    <color name="bottom_nav_inactive">#FF667085</color>
+    <color name="home_header_background">#FFF9F5FF</color>
+    <color name="settings_text_color">#FF29183B</color>
+    <color name="email_hint_color">#FFADB5BD</color>
+    <color name="card_stroke_color">#FF1A1A1A</color>
 </resources>
