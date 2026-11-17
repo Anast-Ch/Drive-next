@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_white"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <ImageView
+        android:layout_width="@dimen/loader_icon_width"
+        android:layout_height="@dimen/loader_icon_height"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_loader_car" />
+
+    <TextView
+        android:id="@+id/tvLoaderText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/loader_text_gap"
+        android:fontFamily="@font/montserrat_medium"
+        android:text="@string/loader_searching"
+        android:textColor="@color/text_primary_color"
+        android:textSize="14sp" />
+
+    <ProgressBar
+        android:layout_width="@dimen/no_connection_progress_size"
+        android:layout_height="@dimen/no_connection_progress_size"
+        android:layout_marginTop="16dp"
+        android:indeterminateTint="@color/button_primary_background" />
+</LinearLayout>
