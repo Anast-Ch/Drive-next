@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.example.myproject.R
+import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.presentation.util.DateUtils
 import com.example.myproject.presentation.validation.InputValidator
 import com.google.android.material.button.MaterialButton
@@ -173,8 +174,6 @@ class SignUpStep2Activity : AppCompatActivity() {
         updateRequiredHighlight()
     }
 
-    // Подсвечивает красным только пустые обязательные поля.
-    // Как только поле заполнено, оно возвращается к обычному виду.
     private fun updateRequiredHighlight() {
         val lastNameEmpty = isRequiredHighlightActive && etLastName.text.isNullOrBlank()
         val firstNameEmpty = isRequiredHighlightActive && etFirstName.text.isNullOrBlank()
@@ -328,6 +327,20 @@ class SignUpStep2Activity : AppCompatActivity() {
 
     private fun openNextStep() {
         val email = intent.getStringExtra(EXTRA_EMAIL).orEmpty()
+
+        val firstName = etFirstName.text?.toString()?.trim().orEmpty()
+        val lastName = etLastName.text?.toString()?.trim().orEmpty()
+        val gender = if (rbFemale.isChecked) {
+            getString(R.string.gender_female)
+        } else {
+            getString(R.string.gender_male)
+        }
+        AuthPreferences(this).saveProfile(
+            firstName = firstName,
+            lastName = lastName,
+            gender = gender
+        )
+
         val nextIntent = Intent(this, SignUpStep3Activity::class.java)
             .putExtra(SignUpStep3Activity.EXTRA_EMAIL, email)
         startActivity(nextIntent)

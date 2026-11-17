@@ -2,8 +2,8 @@ package com.example.myproject.presentation.registration
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
-import android.content.res.ColorStateList
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Bundle
@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.example.myproject.R
+import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.presentation.util.DateUtils
 import com.example.myproject.presentation.validation.InputValidator
 import com.google.android.material.button.MaterialButton
@@ -397,6 +398,7 @@ class SignUpStep3Activity : AppCompatActivity() {
             PhotoSlot.AVATAR -> {
                 avatarUri = uri
                 showAvatar(uri)
+                AuthPreferences(this).saveAvatarFromUri(uri)
             }
             PhotoSlot.LICENSE -> licensePhotoUri = uri
             PhotoSlot.PASSPORT -> passportPhotoUri = uri
