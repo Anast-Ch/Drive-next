@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/splash_text_horizontal_margin"
-        android:layout_marginTop="@dimen/splash_text_top_margin"
+        android:layout_marginTop="@dimen/getting_started_title_margin_top"
         android:fontFamily="@font/montserrat_semibold"
         android:text="@string/splash_title"
         android:textColor="@color/splash_title_color"
@@ -26,14 +26,14 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/splash_text_horizontal_margin"
-        android:layout_marginTop="@dimen/splash_title_subtitle_gap"
+        android:layout_marginTop="@dimen/getting_started_subtitle_margin_top"
         android:layout_marginEnd="@dimen/splash_text_horizontal_margin"
         android:fontFamily="@font/montserrat_regular"
         android:text="@string/splash_slogan"
         android:textColor="@color/splash_subtitle_color"
         android:textSize="14sp"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTitle" />
 
     <ImageView
@@ -41,9 +41,9 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="72dp"
         android:layout_marginEnd="32dp"
-        android:layout_marginBottom="32dp"
+        android:layout_marginBottom="200dp"
         android:contentDescription="@string/splash_title"
         android:scaleType="fitCenter"
         android:src="@drawable/img_splash"
@@ -51,5 +51,4 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvSlogan" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>
