@@ -1,16 +1,13 @@
 package com.example.myproject.presentation.settings
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.example.myproject.R
 import com.example.myproject.data.local.AuthPreferences
-import com.example.myproject.presentation.booking.MyBookingsActivity
-import com.example.myproject.presentation.car.AddCarActivity
-import com.example.myproject.presentation.profile.ProfileActivity
 import com.example.myproject.presentation.util.AvatarUtils
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -33,16 +30,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             .build()
 
         view.findViewById<View>(R.id.profileRow).setOnClickListener {
-            startActivity(Intent(requireContext(), ProfileActivity::class.java))
+            findNavController().navigate(R.id.nav_profile)
         }
 
         bindMenuRow(view.findViewById(R.id.rowBookings), R.string.menu_my_bookings, R.drawable.ic_car_outline) {
-            startActivity(Intent(requireContext(), MyBookingsActivity::class.java))
+            findNavController().navigate(R.id.nav_my_bookings)
         }
         bindMenuRow(view.findViewById(R.id.rowTheme), R.string.menu_theme, R.drawable.ic_theme_sun) {}
         bindMenuRow(view.findViewById(R.id.rowNotifications), R.string.menu_notifications, R.drawable.ic_notifications_bell) {}
         bindMenuRow(view.findViewById(R.id.rowConnectCar), R.string.menu_connect_car, R.drawable.ic_money_bill) {
-            startActivity(Intent(requireContext(), AddCarActivity::class.java))
+            findNavController().navigate(R.id.nav_add_car)
         }
         bindMenuRow(view.findViewById(R.id.rowHelp), R.string.menu_help, R.drawable.ic_help_circle) {}
         bindMenuRow(view.findViewById(R.id.rowInvite), R.string.menu_invite_friend, R.drawable.ic_mail_outline) {}

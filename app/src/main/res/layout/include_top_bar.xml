@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Верхняя панель: кнопка «Назад» и заголовок. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/top_bar_height">
+
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/back_button_size"
+        android:layout_height="@dimen/back_button_size"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/back_button_margin"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_back"
+        android:padding="@dimen/back_button_padding"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_arrow_back" />
+
+    <TextView
+        android:id="@+id/tvTopBarTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="@dimen/header_title_side_margin"
+        android:layout_marginEnd="@dimen/header_title_side_margin"
+        android:fontFamily="@font/montserrat_semibold"
+        android:gravity="center"
+        android:textColor="@color/text_heading_dark_color"
+        android:textSize="16sp" />
+</FrameLayout>

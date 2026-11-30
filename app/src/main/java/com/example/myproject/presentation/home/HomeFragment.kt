@@ -1,6 +1,5 @@
 package com.example.myproject.presentation.home
 
-import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -8,6 +7,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myproject.R
@@ -15,10 +15,7 @@ import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.data.local.NetworkConnectivityChecker
 import com.example.myproject.data.model.Car
 import com.example.myproject.data.repository.CarRepository
-import com.example.myproject.presentation.booking.BookingActivity
 import com.example.myproject.presentation.car.CarAdapter
-import com.example.myproject.presentation.car.CarDetailsActivity
-import com.example.myproject.presentation.search.SearchResultActivity
 import com.google.android.material.button.MaterialButton
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -38,7 +35,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         super.onViewCreated(view, savedInstanceState)
         authPreferences = AuthPreferences(requireContext())
         connectivityChecker = NetworkConnectivityChecker(requireContext())
-        
+
         searchView = view.findViewById(R.id.searchView)
         rvCars = view.findViewById(R.id.rvCars)
         loaderView = view.findViewById(R.id.loaderView)
@@ -65,17 +62,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun setupSearchView() {
         searchView.isSubmitButtonEnabled = true
-        
+
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 val text = query?.trim().orEmpty()
                 if (text.isNotEmpty()) {
                     authPreferences.saveLastSearchQuery(text)
                     searchView.clearFocus()
-                    startActivity(
-                        Intent(requireContext(), SearchResultActivity::class.java)
-                            .putExtra(SearchResultActivity.EXTRA_QUERY, text)
-                    )
+                    val bundle = Bundle().apply { putString(ARG_QUERY, text) }
+                    findNavController().navigate(R.id.nav_search_result, bundle)
                 }
                 return true
             }
@@ -119,20 +114,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun openBooking(car: Car) {
-        startActivity(
-            Intent(requireContext(), BookingActivity::class.java)
-                .putExtra(BookingActivity.EXTRA_CAR_ID, car.id)
-        )
+        val bundle = Bundle().apply { putInt(ARG_CAR_ID, car.id) }
+        findNavController().navigate(R.id.nav_booking, bundle)
     }
 
     private fun openDetails(car: Car) {
-        startActivity(
-            Intent(requireContext(), CarDetailsActivity::class.java)
-                .putExtra(CarDetailsActivity.EXTRA_CAR_ID, car.id)
-        )
+        val bundle = Bundle().apply { putInt(ARG_CAR_ID, car.id) }
+        findNavController().navigate(R.id.nav_car_details, bundle)
     }
 
     companion object {
+        const val ARG_QUERY = "query"
+        const val ARG_CAR_ID = "carId"
         private const val LOADING_DELAY_MS = 600L
     }
 }

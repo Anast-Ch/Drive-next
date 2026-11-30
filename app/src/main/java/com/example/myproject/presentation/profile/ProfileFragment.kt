@@ -2,13 +2,14 @@ package com.example.myproject.presentation.profile
 
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.os.BundleCompat
 import android.view.View
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.example.myproject.R
 import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.presentation.navigation.AppNavigator
@@ -18,7 +19,7 @@ import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
 import java.io.File
 
-class ProfileActivity : AppCompatActivity() {
+class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private lateinit var authPreferences: AuthPreferences
     private lateinit var ivProfileAvatar: ShapeableImageView
@@ -43,40 +44,53 @@ class ProfileActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_profile)
-        AppNavigator.applySystemBarInsets(findViewById(R.id.root))
+        // Сохраняем Uri камеры при пересоздании фрагмента (поворот экрана).
+        cameraUri = savedInstanceState?.let {
+            BundleCompat.getParcelable(it, KEY_CAMERA_URI, Uri::class.java)
+        }
+    }
 
-        authPreferences = AuthPreferences(this)
-        ivProfileAvatar = findViewById(R.id.ivProfileAvatar)
-        tvProfileName = findViewById(R.id.tvProfileName)
-        tvEmailValue = findViewById(R.id.tvEmailValue)
-        tvPasswordValue = findViewById(R.id.tvPasswordValue)
-        tvGenderValue = findViewById(R.id.tvGenderValue)
-        tvGoogleValue = findViewById(R.id.tvGoogleValue)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(KEY_CAMERA_URI, cameraUri)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        AppNavigator.applySystemBarInsets(view.findViewById(R.id.root))
+
+        authPreferences = AuthPreferences(requireContext())
+        ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar)
+        tvProfileName = view.findViewById(R.id.tvProfileName)
+        tvEmailValue = view.findViewById(R.id.tvEmailValue)
+        tvPasswordValue = view.findViewById(R.id.tvPasswordValue)
+        tvGenderValue = view.findViewById(R.id.tvGenderValue)
+        tvGoogleValue = view.findViewById(R.id.tvGoogleValue)
 
         ivProfileAvatar.shapeAppearanceModel = ShapeAppearanceModel.builder()
             .setAllCornerSizes(ShapeAppearanceModel.PILL)
             .build()
 
-        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.ivAvatarPlus).setOnClickListener { showPhotoSourceDialog() }
+        view.findViewById<View>(R.id.btnBack).setOnClickListener {
+            findNavController().popBackStack()
+        }
+        view.findViewById<View>(R.id.ivAvatarPlus).setOnClickListener { showPhotoSourceDialog() }
         ivProfileAvatar.setOnClickListener { showPhotoSourceDialog() }
 
         tvPasswordValue.setOnClickListener {
             android.widget.Toast.makeText(
-                this,
+                requireContext(),
                 R.string.change_password,
                 android.widget.Toast.LENGTH_SHORT
             ).show()
         }
 
-        findViewById<View>(R.id.tvLogout).setOnClickListener {
+        view.findViewById<View>(R.id.tvLogout).setOnClickListener {
             authPreferences.clearSession()
-            AppNavigator.openLoginClearingStack(this)
+            AppNavigator.openLoginClearingStack(requireActivity())
         }
 
-        AppNavigator.setupBottomNav(this, findViewById(R.id.bottomNav), R.id.nav_settings)
+        renderProfile()
     }
 
     override fun onResume() {
@@ -102,7 +116,7 @@ class ProfileActivity : AppCompatActivity() {
             getString(R.string.photo_source_gallery),
             getString(R.string.photo_source_camera)
         )
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.photo_source_title)
             .setItems(options) { _, which ->
                 if (which == 0) openGallery() else openCamera()
@@ -117,9 +131,13 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun openCamera() {
-        val dir = File(cacheDir, "camera").apply { mkdirs() }
+        val dir = File(requireContext().cacheDir, "camera").apply { mkdirs() }
         val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
-        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+        val uri = FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.fileprovider",
+            file
+        )
         cameraUri = uri
         takePicture.launch(uri)
     }
@@ -132,5 +150,9 @@ class ProfileActivity : AppCompatActivity() {
                 R.drawable.ic_avatar_placeholder
             )
         }
+    }
+
+    companion object {
+        private const val KEY_CAMERA_URI = "key_camera_uri"
     }
 }
