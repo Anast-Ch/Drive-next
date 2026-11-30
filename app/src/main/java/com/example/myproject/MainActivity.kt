@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
         navController.addOnDestinationChangedListener { _, destination, arguments ->
-            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings)
+            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings, R.id.nav_booking_success)
             val tab = when (destination.id) {
                 R.id.nav_bookmarks -> R.id.nav_bookmarks
                 R.id.nav_settings, R.id.nav_profile, R.id.nav_add_car, R.id.nav_my_bookings -> R.id.nav_settings

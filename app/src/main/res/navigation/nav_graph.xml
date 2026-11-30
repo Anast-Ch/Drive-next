@@ -50,13 +50,19 @@
         android:id="@+id/nav_booking"
         android:name="com.example.myproject.presentation.booking.BookingFragment"
         android:label="@string/booking_title"
-        tools:layout="@layout/fragment_car_info" />
+        tools:layout="@layout/fragment_booking">
+        <argument android:name="carId" app:argType="integer" android:defaultValue="-1" />
+    </fragment>
+
+    <fragment android:id="@+id/nav_booking_success"
+        android:name="com.example.myproject.presentation.booking.BookingSuccessFragment"
+        android:label="Удачной поездки" tools:layout="@layout/fragment_booking_success" />
 
     <fragment
         android:id="@+id/nav_my_bookings"
         android:name="com.example.myproject.presentation.booking.MyBookingsFragment"
         android:label="@string/my_bookings_title"
-        tools:layout="@layout/fragment_simple_screen" />
+        tools:layout="@layout/fragment_my_bookings" />
 
     <fragment
         android:id="@+id/nav_add_car"

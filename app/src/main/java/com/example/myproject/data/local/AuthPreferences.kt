@@ -86,8 +86,16 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun getAvatarFile(): File? = avatarStorageFile?.takeIf { it.exists() && it.length() > 0L }
 
     companion object {
-        fun normalizeEmail(email: String?): String = email.orEmpty().trim().lowercase(Locale.ROOT)
+        fun normalizeEmail(email: String?): String = when (val value = email.orEmpty().trim().lowercase(Locale.ROOT)) {
+            "demo@drivenext.ru" -> "demo@mail.ru"
+            "test@drivenext.ru" -> "test@mail.ru"
+            else -> value
+        }
         internal fun accountKey(email: String): String = Base64.getUrlEncoder().withoutPadding()
-            .encodeToString(normalizeEmail(email).toByteArray(Charsets.UTF_8))
+            .encodeToString(when (val value = normalizeEmail(email)) {
+                "demo@mail.ru" -> "demo@drivenext.ru"
+                "test@mail.ru" -> "test@drivenext.ru"
+                else -> value
+            }.toByteArray(Charsets.UTF_8))
     }
 }

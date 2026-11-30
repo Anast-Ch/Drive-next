@@ -17,8 +17,8 @@ object UserRepository {
     )
 
     private val users = listOf(
-        MockUser("demo@drivenext.ru", "Иван", "Иванов", "Мужской", "1234567890", "ivanov@gmail.com"),
-        MockUser("test@drivenext.ru", "Алексей", "Петров", "Мужской", "9876543210")
+        MockUser("demo@mail.ru", "Иван", "Иванов", "Мужской", "1234567890", "ivanov@gmail.com"),
+        MockUser("test@mail.ru", "Алексей", "Петров", "Мужской", "9876543210")
     ).associateBy { it.email }
 
     fun canLogin(preferences: AuthPreferences, email: String, password: String): Boolean {
