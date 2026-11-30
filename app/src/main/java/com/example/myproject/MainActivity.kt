@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.setupWithNavController
+import androidx.core.view.isVisible
 import com.example.myproject.presentation.navigation.AppNavigator
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -22,7 +22,17 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment.navController
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        bottomNav.setupWithNavController(navController)
+        navController.addOnDestinationChangedListener { _, destination, arguments ->
+            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings)
+            val tab = when (destination.id) {
+                R.id.nav_bookmarks -> R.id.nav_bookmarks
+                R.id.nav_settings, R.id.nav_profile, R.id.nav_add_car, R.id.nav_my_bookings -> R.id.nav_settings
+                R.id.nav_car_details -> if (arguments?.getBoolean("fromFavorites") == true) R.id.nav_bookmarks else R.id.nav_home
+                R.id.nav_home, R.id.nav_search_result -> R.id.nav_home
+                else -> bottomNav.selectedItemId
+            }
+            bottomNav.menu.findItem(tab)?.isChecked = true
+        }
 
         fun openMenuScreen(destinationId: Int) {
             if (navController.currentDestination?.id == destinationId) return

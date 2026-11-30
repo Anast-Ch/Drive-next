@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_white"
-    android:orientation="vertical">
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:fontFamily="@font/montserrat_semibold"
-        android:gravity="center"
-        android:text="@string/bookmarks_title"
-        android:textColor="@color/text_heading_dark_color"
-        android:textSize="16sp" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/background_white">
+    <TextView android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center" android:text="@string/bookmarks_title"
+        android:fontFamily="@font/montserrat_semibold" android:textSize="20sp"
+        android:textColor="@color/text_heading_dark_color" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvFavoriteCars"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingTop="8dp" android:paddingBottom="16dp" android:clipToPadding="false" />
+        <TextView android:id="@+id/tvFavoritesEmpty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:padding="24dp" android:text="@string/lab4_empty_favorites"
+            android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_secondary_color" />
+    </FrameLayout>
 </LinearLayout>

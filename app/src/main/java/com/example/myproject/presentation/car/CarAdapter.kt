@@ -12,7 +12,8 @@ import com.google.android.material.button.MaterialButton
 
 class CarAdapter(
     private val onBookClick: (Car) -> Unit,
-    private val onDetailsClick: (Car) -> Unit
+    private val onDetailsClick: (Car) -> Unit,
+    private val itemLayout: Int = R.layout.item_car
 ) : RecyclerView.Adapter<CarAdapter.CarViewHolder>() {
 
     private val items = mutableListOf<Car>()
@@ -24,7 +25,7 @@ class CarAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CarViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_car, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(itemLayout, parent, false)
         return CarViewHolder(view)
     }
 

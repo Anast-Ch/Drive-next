@@ -41,7 +41,10 @@
         android:id="@+id/nav_car_details"
         android:name="com.example.myproject.presentation.car.CarDetailsFragment"
         android:label="@string/details_title"
-        tools:layout="@layout/fragment_car_info" />
+        tools:layout="@layout/fragment_car_details">
+        <argument android:name="carId" app:argType="integer" android:defaultValue="-1" />
+        <argument android:name="fromFavorites" app:argType="boolean" android:defaultValue="false" />
+    </fragment>
 
     <fragment
         android:id="@+id/nav_booking"

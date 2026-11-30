@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab4_load_error">Не удалось загрузить данные. Попробуйте снова.</string>
+    <string name="lab4_favorite_error">Не удалось добавить в избранное. Попробуйте снова.</string>
+    <string name="lab4_add_favorite">Добавить в избранное</string>
+    <string name="lab4_remove_favorite">Удалить из избранного</string>
+    <string name="lab4_empty_favorites">В избранном пока нет автомобилей</string>
+    <string name="lab4_address">Адрес нахождения</string>
+    <string name="lab4_description">Описание</string>
+    <string name="lab4_daily_price">%1$d₽/день</string>
+</resources>
