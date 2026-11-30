@@ -3,91 +3,91 @@ package com.example.myproject.data.local
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import java.util.Base64
+import java.util.Locale
 
-class AuthPreferences(context: Context) {
-
+class AuthPreferences(context: Context, private val accountEmail: String? = null) {
     private val appContext = context.applicationContext
-    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = appContext.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
-    private val avatarStorageFile: File
-        get() = File(appContext.filesDir, AVATAR_FILE_NAME)
+    private fun profilePrefs() = ownerEmail()?.let {
+        appContext.getSharedPreferences("profile_${accountKey(it)}", Context.MODE_PRIVATE)
+    }
 
-    fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
+    private fun ownerEmail(): String? = normalizeEmail(accountEmail ?: getUserEmail())
+        .takeIf { it.isNotEmpty() }
 
-    fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
+    private val avatarStorageFile: File?
+        get() = ownerEmail()?.let { File(appContext.filesDir, "avatar_${accountKey(it)}.jpg") }
 
-    fun getUserEmail(): String? = prefs.getString(KEY_EMAIL, null)
-
-    fun getEmailOrDefault(): String = getUserEmail()?.takeIf { it.isNotBlank() } ?: DEFAULT_EMAIL
+    fun isLoggedIn(): Boolean = !getToken().isNullOrBlank() && !getUserEmail().isNullOrBlank()
+    fun getToken(): String? = prefs.getString("auth_token", null)
+    fun getUserEmail(): String? = normalizeEmail(prefs.getString("auth_email", null))
+        .takeIf { it.isNotEmpty() }
+    fun getEmailOrDefault(): String = getUserEmail() ?: "—"
 
     fun saveSession(token: String, email: String? = null) {
-        prefs.edit()
-            .putString(KEY_TOKEN, token)
-            .putString(KEY_EMAIL, email)
-            .apply()
+        prefs.edit().putString("auth_token", token)
+            .putString("auth_email", normalizeEmail(email)).apply()
     }
 
     fun clearSession() {
-        prefs.edit()
-            .remove(KEY_TOKEN)
-            .remove(KEY_EMAIL)
-            .apply()
-        avatarStorageFile.delete()
+        prefs.edit().remove("auth_token").remove("auth_email").apply()
     }
 
     fun saveProfile(firstName: String, lastName: String, gender: String) {
-        prefs.edit()
-            .putString(KEY_FIRST_NAME, firstName)
-            .putString(KEY_LAST_NAME, lastName)
-            .putString(KEY_GENDER, gender)
-            .apply()
+        profilePrefs()?.edit()?.putString("first_name", firstName)
+            ?.putString("last_name", lastName)?.putString("gender", gender)?.apply()
     }
 
-    fun getFirstName(): String? = prefs.getString(KEY_FIRST_NAME, null)
+    fun getFirstName(): String? = profilePrefs()?.getString("first_name", null)
+    fun getLastName(): String? = profilePrefs()?.getString("last_name", null)
+    fun getFullName(): String = listOfNotNull(getFirstName(), getLastName())
+        .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "—" }
+    fun getGenderOrDefault(): String = profilePrefs()?.getString("gender", null)
+        ?.takeIf { it.isNotBlank() } ?: "—"
 
-    fun getLastName(): String? = prefs.getString(KEY_LAST_NAME, null)
-
-    fun getFullName(): String {
-        val fullName = listOfNotNull(getFirstName(), getLastName())
-            .filter { it.isNotBlank() }
-            .joinToString(separator = " ")
-        return fullName.ifBlank { DEFAULT_FULL_NAME }
+    fun saveLicenseNumber(number: String) {
+        profilePrefs()?.edit()?.putString("license_number", number.trim())?.apply()
     }
 
-    fun getGenderOrDefault(): String =
-        prefs.getString(KEY_GENDER, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_GENDER
+    fun saveGoogleEmail(email: String) {
+        profilePrefs()?.edit()?.putString("google_email", email)?.apply()
+    }
+
+    fun getGoogleEmail(): String? = profilePrefs()?.getString("google_email", null)
+
+    fun hasRegisteredProfile(email: String): Boolean {
+        val normalized = normalizeEmail(email)
+        if (normalized.isEmpty()) return false
+        val profile = appContext.getSharedPreferences("profile_${accountKey(normalized)}", Context.MODE_PRIVATE)
+        return !profile.getString("first_name", null).isNullOrBlank() &&
+            !profile.getString("license_number", null).isNullOrBlank()
+    }
+
+    fun getLicenseNumber(): String? = profilePrefs()?.getString("license_number", null)
 
     fun saveLastSearchQuery(query: String) {
-        prefs.edit().putString(KEY_LAST_SEARCH_QUERY, query).apply()
+        profilePrefs()?.edit()?.putString("last_search_query", query)?.apply()
     }
-
-    fun getLastSearchQuery(): String = prefs.getString(KEY_LAST_SEARCH_QUERY, null).orEmpty()
+    fun getLastSearchQuery(): String = profilePrefs()?.getString("last_search_query", null).orEmpty()
 
     fun saveAvatarFromUri(uri: Uri): Boolean {
+        val file = avatarStorageFile ?: return false
         return try {
             val input = appContext.contentResolver.openInputStream(uri) ?: return false
-            input.use { source ->
-                avatarStorageFile.outputStream().use { target -> source.copyTo(target) }
-            }
+            input.use { source -> file.outputStream().use { target -> source.copyTo(target) } }
             true
         } catch (_: Exception) {
             false
         }
     }
 
-    fun getAvatarFile(): File? = avatarStorageFile.takeIf { it.exists() && it.length() > 0L }
+    fun getAvatarFile(): File? = avatarStorageFile?.takeIf { it.exists() && it.length() > 0L }
 
     companion object {
-        private const val PREFS_NAME = "auth_prefs"
-        private const val KEY_TOKEN = "auth_token"
-        private const val KEY_EMAIL = "auth_email"
-        private const val KEY_FIRST_NAME = "profile_first_name"
-        private const val KEY_LAST_NAME = "profile_last_name"
-        private const val KEY_GENDER = "profile_gender"
-        private const val KEY_LAST_SEARCH_QUERY = "last_search_query"
-        private const val AVATAR_FILE_NAME = "user_avatar.jpg"
-        private const val DEFAULT_FULL_NAME = "Иван Иванов"
-        private const val DEFAULT_EMAIL = "ivanov@mtuci.ru"
-        private const val DEFAULT_GENDER = "Мужской"
+        fun normalizeEmail(email: String?): String = email.orEmpty().trim().lowercase(Locale.ROOT)
+        internal fun accountKey(email: String): String = Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(normalizeEmail(email).toByteArray(Charsets.UTF_8))
     }
 }

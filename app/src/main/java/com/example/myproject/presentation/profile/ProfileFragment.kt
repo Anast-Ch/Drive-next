@@ -103,7 +103,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         tvEmailValue.text = authPreferences.getEmailOrDefault()
         tvGenderValue.text = authPreferences.getGenderOrDefault()
         tvPasswordValue.text = getString(R.string.change_password)
-        tvGoogleValue.text = getString(R.string.profile_google_email)
+        tvGoogleValue.text = authPreferences.getGoogleEmail() ?: "—"
         AvatarUtils.applyAvatar(
             ivProfileAvatar,
             authPreferences.getAvatarFile(),

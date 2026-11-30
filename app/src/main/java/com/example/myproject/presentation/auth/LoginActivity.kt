@@ -21,6 +21,7 @@ import com.example.myproject.presentation.registration.SignUpStep1Activity
 import com.example.myproject.presentation.validation.InputValidator
 import com.example.myproject.R
 import com.example.myproject.data.local.AuthPreferences
+import com.example.myproject.data.repository.UserRepository
 import com.example.myproject.presentation.navigation.AppNavigator
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
@@ -181,11 +182,12 @@ class LoginActivity : AppCompatActivity() {
         setLoading(true)
 
         handler.postDelayed({
-            val isSuccess = password.length >= FAKE_MIN_PASSWORD_LENGTH
+            val isSuccess = UserRepository.canLogin(authPreferences, email, password)
 
             if (isSuccess) {
                 val token = "fake_token_" + UUID.randomUUID().toString()
                 authPreferences.saveSession(token, email)
+                UserRepository.initializeProfile(authPreferences, email)
                 AppNavigator.openMainClearingStack(this)
             } else {
                 setLoading(false)
@@ -203,7 +205,8 @@ class LoginActivity : AppCompatActivity() {
         handler.postDelayed({
             // генерируем фейковый токен и сохраняем его в SharedPreferences.
             val fakeToken = "google_fake_token_" + UUID.randomUUID().toString()
-            authPreferences.saveSession(fakeToken, FAKE_GOOGLE_EMAIL)
+            authPreferences.saveSession(fakeToken, UserRepository.GOOGLE_EMAIL)
+            UserRepository.initializeProfile(authPreferences, UserRepository.GOOGLE_EMAIL)
 
             Toast.makeText(this, R.string.login_google_success, Toast.LENGTH_SHORT).show()
             AppNavigator.openMainClearingStack(this)
@@ -240,9 +243,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val FAKE_MIN_PASSWORD_LENGTH = 6
         private const val FAKE_NETWORK_DELAY_MS = 1000L
         private const val FAKE_GOOGLE_DELAY_MS = 1200L
-        private const val FAKE_GOOGLE_EMAIL = "google.user@gmail.com"
     }
 }

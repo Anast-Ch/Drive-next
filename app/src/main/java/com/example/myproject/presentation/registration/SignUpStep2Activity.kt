@@ -335,7 +335,7 @@ class SignUpStep2Activity : AppCompatActivity() {
         } else {
             getString(R.string.gender_male)
         }
-        AuthPreferences(this).saveProfile(
+        AuthPreferences(this, email).saveProfile(
             firstName = firstName,
             lastName = lastName,
             gender = gender

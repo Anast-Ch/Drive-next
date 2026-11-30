@@ -398,7 +398,7 @@ class SignUpStep3Activity : AppCompatActivity() {
             PhotoSlot.AVATAR -> {
                 avatarUri = uri
                 showAvatar(uri)
-                AuthPreferences(this).saveAvatarFromUri(uri)
+                AuthPreferences(this, email).saveAvatarFromUri(uri)
             }
             PhotoSlot.LICENSE -> licensePhotoUri = uri
             PhotoSlot.PASSPORT -> passportPhotoUri = uri
@@ -490,6 +490,7 @@ class SignUpStep3Activity : AppCompatActivity() {
     }
 
     private fun openNextStep() {
+        AuthPreferences(this, email).saveLicenseNumber(etLicenseNumber.text?.toString().orEmpty())
         val nextIntent = Intent(this, CongratulationsActivity::class.java)
             .putExtra(CongratulationsActivity.EXTRA_EMAIL, email)
         startActivity(nextIntent)
