@@ -15,7 +15,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-class BookingAdapter : ListAdapter<BookingEntity, BookingAdapter.Holder>(object : DiffUtil.ItemCallback<BookingEntity>() {
+class BookingAdapter(private val onClick: (Long) -> Unit) : ListAdapter<BookingEntity, BookingAdapter.Holder>(object : DiffUtil.ItemCallback<BookingEntity>() {
     override fun areItemsTheSame(old: BookingEntity, new: BookingEntity) = old.id == new.id
     override fun areContentsTheSame(old: BookingEntity, new: BookingEntity) = old == new
 }) {
@@ -25,6 +25,13 @@ class BookingAdapter : ListAdapter<BookingEntity, BookingAdapter.Holder>(object 
     private val date = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale("ru", "RU"))
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val row = getItem(position)
+        holder.itemView.setOnClickListener(null)
+        holder.itemView.isClickable = false
+        holder.itemView.isFocusable = false
+        if (row.status == BookingStatus.ACTIVE) {
+            holder.itemView.setOnClickListener { onClick(row.id) }
+            holder.itemView.isFocusable = true
+        }
         val car = CarRepository.findById(row.carId)
         holder.itemView.findViewById<TextView>(R.id.bookingCarName).text = car?.let { "${it.brand} ${it.model}" } ?: "Автомобиль #${row.carId}"
         holder.itemView.findViewById<TextView>(R.id.bookingStatusText).text = when (row.status) {

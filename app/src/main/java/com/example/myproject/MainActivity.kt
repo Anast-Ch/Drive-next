@@ -1,6 +1,12 @@
 package com.example.myproject
 
 import android.os.Bundle
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import com.example.myproject.data.local.AuthPreferences
+import com.example.myproject.data.repository.BookingRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.fragment.NavHostFragment
@@ -21,9 +27,22 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.findFragmentById(R.id.navHostFragment) as NavHostFragment
         val navController = navHostFragment.navController
 
+        val auth = AuthPreferences(this)
+        auth.getUserEmail()?.let { email ->
+            lifecycleScope.launch {
+                try {
+                    BookingRepository(applicationContext, email).apply {
+                        ensureDemoBookings(auth.getFullName(), auth.getLicenseNumber().orEmpty())
+                        completeExpired()
+                    }
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) { Log.e("DriveNext", "Booking initialization failed", e) }
+            }
+        }
+
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
         navController.addOnDestinationChangedListener { _, destination, arguments ->
-            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings, R.id.nav_booking_success)
+            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings, R.id.nav_booking_success, R.id.nav_booking_details)
             val tab = when (destination.id) {
                 R.id.nav_bookmarks -> R.id.nav_bookmarks
                 R.id.nav_settings, R.id.nav_profile, R.id.nav_add_car, R.id.nav_my_bookings -> R.id.nav_settings

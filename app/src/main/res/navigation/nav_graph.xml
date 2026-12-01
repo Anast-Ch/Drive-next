@@ -64,6 +64,12 @@
         android:label="@string/my_bookings_title"
         tools:layout="@layout/fragment_my_bookings" />
 
+    <fragment android:id="@+id/nav_booking_details"
+        android:name="com.example.myproject.presentation.booking.BookingDetailsFragment"
+        android:label="Бронирование" tools:layout="@layout/fragment_booking_details">
+        <argument android:name="bookingId" app:argType="long" />
+    </fragment>
+
     <fragment
         android:id="@+id/nav_add_car"
         android:name="com.example.myproject.presentation.car.AddCarFragment"
