@@ -72,7 +72,9 @@ class SignUpStep2Activity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContentView(R.layout.activity_sign_up_step2)
 
         isRequiredHighlightActive =
@@ -82,6 +84,7 @@ class SignUpStep2Activity : AppCompatActivity() {
         applySystemBarsInsets()
         setupTextWatchers()
         setupTouchListeners()
+
         setupClickListeners()
         restoreDatePickerListener()
         updateNextButtonState()

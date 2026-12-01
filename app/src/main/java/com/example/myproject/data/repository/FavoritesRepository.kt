@@ -19,8 +19,10 @@ class FavoritesRepository(context: Context, email: String) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             trySend(preferences.getIds())
         }
+
         preferences.register(listener)
         trySend(preferences.getIds())
+
         awaitClose { preferences.unregister(listener) }
     }.distinctUntilChanged()
 }

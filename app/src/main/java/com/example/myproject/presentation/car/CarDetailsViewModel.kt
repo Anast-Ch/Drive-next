@@ -35,8 +35,11 @@ class CarDetailsViewModel(private val carId: Int, private val favorites: Favorit
         loadingJob?.cancel()
         loadingJob = viewModelScope.launch {
             _state.value = CarDetailsState(favorite = favorites.isFavorite(carId))
+
             delay(300)
+
             val car = if (connectivity.isConnected()) CarRepository.findById(carId) else null
+
             _state.value = CarDetailsState(loading = false, car = car,
                 favorite = favorites.isFavorite(carId), error = car == null)
         }

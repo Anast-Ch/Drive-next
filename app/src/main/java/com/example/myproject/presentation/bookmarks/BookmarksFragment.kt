@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.collect
 class BookmarksFragment : Fragment(R.layout.fragment_bookmarks) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         val context = requireContext().applicationContext
         val email = AuthPreferences(context).getUserEmail() ?: return
         val model = ViewModelProvider(this, object : ViewModelProvider.Factory {
@@ -45,6 +46,7 @@ class BookmarksFragment : Fragment(R.layout.fragment_bookmarks) {
         val empty = view.findViewById<View>(R.id.tvFavoritesEmpty)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = adapter
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.cars.collect { cars ->

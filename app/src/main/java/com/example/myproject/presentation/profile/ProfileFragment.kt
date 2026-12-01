@@ -44,6 +44,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         // Сохраняем Uri камеры при пересоздании фрагмента (поворот экрана).
         cameraUri = savedInstanceState?.let {
             BundleCompat.getParcelable(it, KEY_CAMERA_URI, Uri::class.java)
@@ -57,6 +58,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         AppNavigator.applySystemBarInsets(view.findViewById(R.id.root))
 
         authPreferences = AuthPreferences(requireContext())

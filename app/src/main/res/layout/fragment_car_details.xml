@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/background_white">
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="56dp">
         <ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp"
             android:layout_gravity="start|center_vertical" android:layout_marginStart="12dp"
@@ -17,10 +19,14 @@
             android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_favorite_outline"
             android:contentDescription="@string/lab4_add_favorite" />
     </FrameLayout>
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
         <ScrollView android:id="@+id/detailsContent" android:layout_width="match_parent" android:layout_height="match_parent"
             android:visibility="gone" android:fillViewport="false">
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+
                 <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
                     <ImageView android:id="@+id/ivCarImage" android:layout_width="0dp" android:layout_height="0dp"
                         android:scaleType="centerCrop" android:contentDescription="@string/cd_car_image"
@@ -28,6 +34,7 @@
                         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="16dp" android:paddingBottom="24dp">
                     <TextView android:id="@+id/tvCarModel" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -35,12 +42,14 @@
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/stroke_color" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
                         android:text="@string/lab4_address" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_secondary_color" />
+
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
                         android:gravity="center_vertical" android:layout_marginTop="8dp">
                         <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_lab4_location" android:contentDescription="@null" />
                         <TextView android:id="@+id/tvCarAddress" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                             android:layout_marginStart="16dp" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" />
                     </LinearLayout>
+
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:background="@color/stroke_color" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
                         android:text="@string/lab4_description" android:fontFamily="@font/montserrat_semibold" android:textSize="16sp" android:textColor="@color/text_primary_color" />
@@ -49,9 +58,12 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
+
         <include android:id="@+id/detailsLoader" layout="@layout/include_loader" />
+
         <include android:id="@+id/detailsError" layout="@layout/include_error" android:visibility="gone" />
     </FrameLayout>
+
     <LinearLayout android:id="@+id/detailsFooter" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="24dp" android:paddingVertical="12dp" android:visibility="gone">
         <TextView android:id="@+id/tvCarPrice" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"

@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/background_white">
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="56dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_semibold" android:textSize="20sp" android:textColor="@color/text_primary_color" android:text="Удачной поездки" android:layout_gravity="center" android:layout_marginHorizontal="48dp" android:gravity="center"/>
     </FrameLayout>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="vertical" android:layout_weight="1" android:gravity="center" android:paddingHorizontal="16dp">
         <ImageView android:layout_width="80dp" android:layout_height="80dp" android:src="@drawable/ic_lab4_success" android:contentDescription="@null"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_semibold" android:textSize="20sp" android:textColor="@color/text_primary_color" android:text="Бронирование успешно создано" android:gravity="center" android:layout_marginTop="32dp"/>
     </LinearLayout>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingBottom="16dp">
         <TextView android:id="@+id/successBookings" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Перейти к своим бронированиям" android:gravity="center" android:padding="12dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:layout_marginBottom="24dp"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/successHome" style="@style/Widget.MyProject.Button.Primary" android:layout_width="match_parent" android:layout_height="50dp" android:fontFamily="@font/montserrat_regular" android:text="Домой" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" app:cornerRadius="8dp"/>

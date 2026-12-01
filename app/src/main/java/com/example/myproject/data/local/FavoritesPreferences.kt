@@ -14,12 +14,15 @@ class FavoritesPreferences(context: Context, email: String) {
 
     fun setFavorite(carId: Int, favorite: Boolean) {
         val ids = getIds().toMutableSet()
+
         if (favorite) ids.add(carId) else ids.remove(carId)
+
         prefs.edit().putStringSet(KEY_IDS, ids.map { it.toString() }.toSet()).apply()
     }
 
     fun register(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         prefs.registerOnSharedPreferenceChangeListener(listener)
+
     fun unregister(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
 

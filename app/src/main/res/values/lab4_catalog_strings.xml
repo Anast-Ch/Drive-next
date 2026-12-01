@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="lab4_load_error">Не удалось загрузить данные. Попробуйте снова.</string>
     <string name="lab4_favorite_error">Не удалось добавить в избранное. Попробуйте снова.</string>
     <string name="lab4_add_favorite">Добавить в избранное</string>

@@ -22,21 +22,28 @@ import kotlinx.coroutines.launch
 class MyBookingsFragment : Fragment(R.layout.fragment_my_bookings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         val context = requireContext().applicationContext
         val email = AuthPreferences(context).getUserEmail()
+
         if (email.isNullOrBlank()) { findNavController().popBackStack(); return }
+
         val model = ViewModelProvider(this, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MyBookingsViewModel(BookingRepository(context, email), AuthPreferences(context).getFullName(), AuthPreferences(context).getLicenseNumber().orEmpty()) as T
         })[MyBookingsViewModel::class.java]
+
         view.findViewById<View>(R.id.btnBack).setOnClickListener { findNavController().popBackStack() }
+
         val adapter = BookingAdapter { id ->
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.nav_my_bookings) {
                 nav.navigate(R.id.nav_booking_details, bundleOf("bookingId" to id))
             }
         }
+
         view.findViewById<RecyclerView>(R.id.bookingList).apply { layoutManager = LinearLayoutManager(context); this.adapter = adapter }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.refresh()

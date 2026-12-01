@@ -51,7 +51,9 @@ class CarAdapter(
             tvPrice.text = "${car.pricePerDay}₽"
             tvTransmission.text = car.transmission
             tvFuel.text = car.fuelType
+
             ivImage.setImageResource(car.imageRes)
+
             btnBook.setOnClickListener { onBookClick(car) }
             btnDetails.setOnClickListener { onDetailsClick(car) }
         }

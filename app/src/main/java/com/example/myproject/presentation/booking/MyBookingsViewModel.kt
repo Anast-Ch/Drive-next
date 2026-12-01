@@ -11,6 +11,7 @@ import android.util.Log
 
 class MyBookingsViewModel(private val repository: BookingRepository, private val driverName: String, private val license: String) : ViewModel() {
     val bookings = repository.observeBookings().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun refresh() { viewModelScope.launch {
         try {
             repository.ensureDemoBookings(driverName, license)

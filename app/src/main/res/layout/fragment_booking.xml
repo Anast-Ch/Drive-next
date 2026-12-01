@@ -1,59 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/background_white">
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="56dp">
         <ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="start|center_vertical" android:layout_marginStart="12dp" android:padding="12dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_arrow_back" android:contentDescription="@string/cd_back"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_semibold" android:textSize="20sp" android:textColor="@color/text_primary_color" android:text="@string/booking_title" android:layout_gravity="center" android:layout_marginHorizontal="48dp" android:gravity="center"/>
     </FrameLayout>
+
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="false">
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="16dp" android:paddingBottom="16dp">
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="24dp" android:background="@drawable/lab4_booking_card">
+
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
                     <TextView android:id="@+id/tvCarModel" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_semibold" android:textSize="16sp" android:textColor="@color/text_primary_color"/>
                     <TextView android:id="@+id/tvCarBrand" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="12sp" android:textColor="@color/text_primary_color" android:alpha="0.55"/>
                     <TextView android:id="@+id/tvCarPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:layout_marginTop="8dp"/>
                 </LinearLayout>
+
                 <ImageView android:id="@+id/ivCarImage" android:layout_width="0dp" android:layout_height="136dp" android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="@string/cd_car_image"/>
             </LinearLayout>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Начало аренды:" android:layout_weight="1"/>
                     <TextView android:id="@+id/checkoutStart" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:gravity="end" android:background="?attr/selectableItemBackground" android:paddingVertical="6dp" android:clickable="true" android:focusable="true"/>
                 </LinearLayout>
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Конец аренды:" android:layout_weight="1"/>
                     <TextView android:id="@+id/checkoutEnd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:gravity="end" android:background="?attr/selectableItemBackground" android:paddingVertical="6dp" android:clickable="true" android:focusable="true"/>
                 </LinearLayout>
             </LinearLayout>
+
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="#1A2A1246"/>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_lab4_location" android:contentDescription="@null"/>
+
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="16dp">
                     <TextView android:id="@+id/tvCarAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color"/>
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Адрес нахождения" android:alpha="0.65"/>
                 </LinearLayout>
             </LinearLayout>
+
             <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="#1A2A1246"/>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                 <TextView android:id="@+id/checkoutRentLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Аренда автомобиля" android:layout_weight="1"/>
                 <TextView android:id="@+id/checkoutRentPrice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:gravity="end"/>
             </LinearLayout>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                 <TextView android:id="@+id/checkoutInsuranceLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Страховка" android:layout_weight="1"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="300₽/день" android:gravity="end"/>
             </LinearLayout>
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/lab4_booking_total" android:padding="16dp" android:layout_marginTop="12dp">
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Итого" android:layout_weight="1"/>
                     <TextView android:id="@+id/checkoutTotal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:gravity="end"/>
                 </LinearLayout>
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="4dp">
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_medium" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="Возвращаемый депозит" android:layout_weight="1"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:text="15000₽" android:gravity="end"/>
                 </LinearLayout>
             </LinearLayout>
+
             <TextView android:id="@+id/checkoutError" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_regular" android:textSize="14sp" android:textColor="@color/text_primary_color" android:visibility="gone" android:layout_marginTop="12dp"/>
         </LinearLayout>
     </ScrollView>
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingVertical="16dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/checkoutSubmit" style="@style/Widget.MyProject.Button.Primary" android:layout_width="match_parent" android:layout_height="50dp" android:fontFamily="@font/montserrat_regular" android:text="Продолжить" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" app:cornerRadius="8dp"/>
     </LinearLayout>

@@ -27,16 +27,19 @@ class BookingRepository(context: Context, email: String) {
 
     suspend fun ensureDemoBookings(driverName: String, licenseNumber: String) {
         val today = LocalDateTime.now().toLocalDate().atTime(8, 0)
+
         fun seed(key: String, carId: Int, start: LocalDateTime, end: LocalDateTime,
                  status: BookingStatus, cancelled: LocalDateTime? = null): BookingEntity {
             val car = requireNotNull(CarRepository.findById(carId))
             val days = java.time.temporal.ChronoUnit.DAYS.between(start.toLocalDate(), end.toLocalDate())
+
             return BookingEntity(ownerEmail = owner, carId = carId,
                 startAt = formatDateTime(start), endAt = formatDateTime(end),
                 driverName = driverName, licenseNumber = licenseNumber,
                 pricePerDay = car.pricePerDay, totalPrice = days * (car.pricePerDay + 300L),
                 status = status, cancelledAt = cancelled?.let { formatDateTime(it) }, seedKey = key)
         }
+
         insertSeeds(listOf(
             seed("demo_active", 1, today.plusDays(2), today.plusDays(5), BookingStatus.ACTIVE),
             seed("demo_completed", 3, today.minusDays(9), today.minusDays(6), BookingStatus.COMPLETED),
@@ -48,6 +51,7 @@ class BookingRepository(context: Context, email: String) {
 
     suspend fun cancel(id: Long): Boolean {
         val now = formatDateTime(LocalDateTime.now())
+
         dao.completeExpired(owner, now)
         return dao.cancel(owner, id, now) > 0
     }
@@ -55,6 +59,7 @@ class BookingRepository(context: Context, email: String) {
     companion object {
         // Fixed-width ISO strings can be compared chronologically by SQLite.
         private val formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss", Locale.ROOT)
+
         fun formatDateTime(value: LocalDateTime): String = value.format(formatter)
     }
 }

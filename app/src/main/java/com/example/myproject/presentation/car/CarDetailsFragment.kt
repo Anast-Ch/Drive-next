@@ -29,6 +29,7 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         val carId = arguments?.getInt(ARG_CAR_ID, -1) ?: -1
         val context = requireContext().applicationContext
         val email = AuthPreferences(context).getUserEmail()
@@ -54,6 +55,7 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
             if (model.state.value.car != null && findNavController().currentDestination?.id == R.id.nav_car_details)
                 findNavController().navigate(R.id.nav_booking, Bundle().apply { putInt(ARG_CAR_ID, carId) })
         }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.state.collect { state ->

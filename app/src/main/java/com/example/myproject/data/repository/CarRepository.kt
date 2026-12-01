@@ -18,10 +18,13 @@ object CarRepository {
         Car(6, "X5", "BMW", 5200, "A/T", "Дизель", R.drawable.ic_car_outline,
             "Лефортовский Вал, 5", "Просторный кроссовер для длительных поездок.")
     )
+
     fun getCars(): List<Car> = cars
+
     fun search(query: String): List<Car> {
         val words = query.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         return cars.filter { car -> words.all { "${car.brand} ${car.model}".contains(it, ignoreCase = true) } }
     }
+
     fun findById(id: Int): Car? = cars.firstOrNull { it.id == id }
 }

@@ -23,6 +23,7 @@ object UserRepository {
 
     fun canLogin(preferences: AuthPreferences, email: String, password: String): Boolean {
         val normalized = AuthPreferences.normalizeEmail(email)
+
         if (normalized in users) return password == MOCK_PASSWORD
         // Preserve the existing simulated login for users who completed registration.
         return preferences.hasRegisteredProfile(normalized) && password.length >= 6
@@ -32,13 +33,17 @@ object UserRepository {
     fun initializeProfile(preferences: AuthPreferences, email: String) {
         val normalized = AuthPreferences.normalizeEmail(email)
         if (preferences.getUserEmail() != normalized) return
+
         val user = users[normalized] ?: return
+
         if (preferences.getFirstName().isNullOrBlank() && preferences.getLastName().isNullOrBlank()) {
             preferences.saveProfile(user.firstName, user.lastName, user.gender)
         }
+
         if (preferences.getLicenseNumber().isNullOrBlank()) {
             preferences.saveLicenseNumber(user.licenseNumber)
         }
+
         if (preferences.getGoogleEmail().isNullOrBlank()) {
             user.googleEmail?.let { preferences.saveGoogleEmail(it) }
         }

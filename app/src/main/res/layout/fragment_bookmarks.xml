@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/background_white">
@@ -6,7 +7,9 @@
         android:gravity="center" android:text="@string/bookmarks_title"
         android:fontFamily="@font/montserrat_semibold" android:textSize="20sp"
         android:textColor="@color/text_heading_dark_color" />
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvFavoriteCars"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:paddingTop="8dp" android:paddingBottom="16dp" android:clipToPadding="false" />

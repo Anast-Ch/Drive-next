@@ -24,6 +24,7 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun getToken(): String? = prefs.getString("auth_token", null)
     fun getUserEmail(): String? = normalizeEmail(prefs.getString("auth_email", null))
         .takeIf { it.isNotEmpty() }
+
     fun getEmailOrDefault(): String = getUserEmail() ?: "—"
 
     fun saveSession(token: String, email: String? = null) {
@@ -44,6 +45,7 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun getLastName(): String? = profilePrefs()?.getString("last_name", null)
     fun getFullName(): String = listOfNotNull(getFirstName(), getLastName())
         .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "—" }
+
     fun getGenderOrDefault(): String = profilePrefs()?.getString("gender", null)
         ?.takeIf { it.isNotBlank() } ?: "—"
 
@@ -60,6 +62,7 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun hasRegisteredProfile(email: String): Boolean {
         val normalized = normalizeEmail(email)
         if (normalized.isEmpty()) return false
+
         val profile = appContext.getSharedPreferences("profile_${accountKey(normalized)}", Context.MODE_PRIVATE)
         return !profile.getString("first_name", null).isNullOrBlank() &&
             !profile.getString("license_number", null).isNullOrBlank()
@@ -70,6 +73,7 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun saveLastSearchQuery(query: String) {
         profilePrefs()?.edit()?.putString("last_search_query", query)?.apply()
     }
+
     fun getLastSearchQuery(): String = profilePrefs()?.getString("last_search_query", null).orEmpty()
 
     fun saveAvatarFromUri(uri: Uri): Boolean {
@@ -86,16 +90,9 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun getAvatarFile(): File? = avatarStorageFile?.takeIf { it.exists() && it.length() > 0L }
 
     companion object {
-        fun normalizeEmail(email: String?): String = when (val value = email.orEmpty().trim().lowercase(Locale.ROOT)) {
-            "demo@drivenext.ru" -> "demo@mail.ru"
-            "test@drivenext.ru" -> "test@mail.ru"
-            else -> value
-        }
+        fun normalizeEmail(email: String?): String = email.orEmpty().trim().lowercase(Locale.ROOT)
+
         internal fun accountKey(email: String): String = Base64.getUrlEncoder().withoutPadding()
-            .encodeToString(when (val value = normalizeEmail(email)) {
-                "demo@mail.ru" -> "demo@drivenext.ru"
-                "test@mail.ru" -> "test@drivenext.ru"
-                else -> value
-            }.toByteArray(Charsets.UTF_8))
+            .encodeToString(normalizeEmail(email).toByteArray(Charsets.UTF_8))
     }
 }

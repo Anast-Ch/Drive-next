@@ -107,7 +107,9 @@ class SignUpStep3Activity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
+
         setContentView(R.layout.activity_sign_up_step3)
 
         email = intent.getStringExtra(EXTRA_EMAIL).orEmpty()
@@ -118,6 +120,7 @@ class SignUpStep3Activity : AppCompatActivity() {
         applySystemBarsInsets()
         setupTextWatchers()
         setupTouchListeners()
+
         setupClickListeners()
         restoreDatePickerListener()
 
