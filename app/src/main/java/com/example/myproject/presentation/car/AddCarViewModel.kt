@@ -1,7 +1,18 @@
 package com.example.myproject.presentation.car
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.myproject.data.local.CarPhotoStorage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import java.io.File
 import com.example.myproject.data.model.CarDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,5 +60,85 @@ class AddCarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMode
         savedStateHandle["transmission"] = transmission
         savedStateHandle["mileage"] = mileage
         savedStateHandle["description"] = description
+    }
+
+    private val _photos = MutableStateFlow(
+        savedStateHandle.get<ArrayList<String>>("photos").orEmpty().filter { File(it).isFile }
+    )
+    val photos = _photos.asStateFlow()
+
+    private val _loadingPhotos = MutableStateFlow(false)
+    val loadingPhotos = _loadingPhotos.asStateFlow()
+
+    private val _photoResults = Channel<PhotoResult>(Channel.BUFFERED)
+    val photoResults = _photoResults.receiveAsFlow()
+
+    data class PhotoResult(val selected: Int, val added: Int, val failed: Int, val fromCamera: Boolean)
+
+    val remainingPhotos: Int
+        get() = MAX_PHOTOS - _photos.value.size
+
+    var pendingCameraPath: String?
+        get() = savedStateHandle["pendingCameraPath"]
+        set(value) { savedStateHandle["pendingCameraPath"] = value }
+
+    fun addPhotos(context: Context, uris: List<Uri>, cameraFile: File? = null) {
+        if (_loadingPhotos.value || uris.isEmpty() || remainingPhotos == 0) {
+            cameraFile?.delete()
+            return
+        }
+
+        val selected = uris.take(remainingPhotos)
+        val appContext = context.applicationContext
+        _loadingPhotos.value = true
+
+        viewModelScope.launch {
+            var added = 0
+            var failed = 0
+
+            try {
+                for (uri in selected) {
+                    val path = try {
+                        withContext(Dispatchers.IO) { CarPhotoStorage.copyPhoto(appContext, uri) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failed++
+                        continue
+                    }
+
+                    updatePhotos(_photos.value + path)
+                    added++
+                }
+            } finally {
+                cameraFile?.delete()
+                _loadingPhotos.value = false
+            }
+
+            _photoResults.send(PhotoResult(uris.size, added, failed, cameraFile != null))
+        }
+    }
+
+    fun removePhoto(position: Int) {
+        if (_loadingPhotos.value) return
+        val path = _photos.value.getOrNull(position) ?: return
+
+        updatePhotos(_photos.value.filterIndexed { index, _ -> index != position })
+        File(path).delete()
+    }
+
+    private fun updatePhotos(paths: List<String>) {
+        _photos.value = paths
+        savedStateHandle["photos"] = ArrayList(paths)
+    }
+
+    override fun onCleared() {
+        _photos.value.forEach { File(it).delete() }
+        pendingCameraPath?.let { File(it).delete() }
+        super.onCleared()
+    }
+
+    companion object {
+        const val MAX_PHOTOS = 5
     }
 }

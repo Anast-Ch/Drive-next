@@ -23,4 +23,11 @@
     <string name="host_submit">Отправить</string>
     <string name="host_photos_title">Добавление фотографий</string>
     <string name="host_photo_slot">Добавить фотографию</string>
+    <string name="host_photo_gallery">Галерея</string>
+    <string name="host_photo_camera">Камера</string>
+    <string name="host_photo_remove">Удалить фотографию</string>
+    <string name="host_photo_number">Фотография %1$d</string>
+    <string name="host_photo_error">Не удалось получить фотографию</string>
+    <string name="host_photo_limit">Можно добавить не более 5 фотографий. Добавлено %1$d из %2$d.</string>
+    <string name="host_photo_another">Сделать ещё одну фотографию?</string>
 </resources>

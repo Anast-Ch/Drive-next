@@ -96,6 +96,71 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/ivCarPhoto2" />
 
+            <ImageButton
+                android:id="@+id/btnRemovePhoto0"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_car_photo_remove"
+                android:contentDescription="@string/host_photo_remove"
+                android:padding="8dp"
+                android:src="@drawable/ic_car_photo_remove"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/ivCarPhoto0"
+                app:layout_constraintTop_toTopOf="@id/ivCarPhoto0" />
+
+            <ImageButton
+                android:id="@+id/btnRemovePhoto1"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_car_photo_remove"
+                android:contentDescription="@string/host_photo_remove"
+                android:padding="8dp"
+                android:src="@drawable/ic_car_photo_remove"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/ivCarPhoto1"
+                app:layout_constraintTop_toTopOf="@id/ivCarPhoto1" />
+
+            <ImageButton
+                android:id="@+id/btnRemovePhoto2"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_car_photo_remove"
+                android:contentDescription="@string/host_photo_remove"
+                android:padding="8dp"
+                android:src="@drawable/ic_car_photo_remove"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/ivCarPhoto2"
+                app:layout_constraintTop_toTopOf="@id/ivCarPhoto2" />
+
+            <ImageButton
+                android:id="@+id/btnRemovePhoto3"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_car_photo_remove"
+                android:contentDescription="@string/host_photo_remove"
+                android:padding="8dp"
+                android:src="@drawable/ic_car_photo_remove"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/ivCarPhoto3"
+                app:layout_constraintTop_toTopOf="@id/ivCarPhoto3" />
+
+            <ImageButton
+                android:id="@+id/btnRemovePhoto4"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="6dp"
+                android:background="@drawable/bg_car_photo_remove"
+                android:contentDescription="@string/host_photo_remove"
+                android:padding="8dp"
+                android:src="@drawable/ic_car_photo_remove"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/ivCarPhoto4"
+                app:layout_constraintTop_toTopOf="@id/ivCarPhoto4" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
