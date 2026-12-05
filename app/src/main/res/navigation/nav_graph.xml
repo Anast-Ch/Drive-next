@@ -6,7 +6,6 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/nav_home">
 
-    <!-- Вкладки нижнего меню (id совпадают с menu_bottom_nav.xml) -->
     <fragment
         android:id="@+id/nav_home"
         android:name="com.example.myproject.presentation.home.HomeFragment"
@@ -25,7 +24,6 @@
         android:label="@string/nav_settings"
         tools:layout="@layout/fragment_settings" />
 
-    <!-- Дополнительные экраны, нижнее меню остаётся доступно -->
     <fragment
         android:id="@+id/nav_profile"
         android:name="com.example.myproject.presentation.profile.ProfileFragment"
@@ -71,9 +69,20 @@
         <argument android:name="bookingId" app:argType="long" />
     </fragment>
 
-    <fragment
+    <navigation
         android:id="@+id/nav_add_car"
-        android:name="com.example.myproject.presentation.car.AddCarFragment"
-        android:label="@string/add_car_title"
-        tools:layout="@layout/fragment_simple_screen" />
+        app:startDestination="@id/nav_become_host">
+
+        <fragment
+            android:id="@+id/nav_become_host"
+            android:name="com.example.myproject.presentation.car.AddCarFragment"
+            android:label="@string/host_title"
+            tools:layout="@layout/fragment_become_host" />
+
+        <fragment
+            android:id="@+id/nav_add_car_address"
+            android:name="com.example.myproject.presentation.car.AddCarAddressFragment"
+            android:label="@string/add_car_title"
+            tools:layout="@layout/fragment_add_car_address" />
+    </navigation>
 </navigation>

@@ -107,5 +107,4 @@
     <string name="details_title">Данные об автомобиле</string>
     <string name="my_bookings_title">Мои бронирования</string>
     <string name="add_car_title">Добавление автомобиля</string>
-    <string name="add_car_placeholder">Подключение автомобиля появится в следующих версиях</string>
 </resources>

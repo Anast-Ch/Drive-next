@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.fragment.NavHostFragment
 import androidx.core.view.isVisible
 import com.example.myproject.presentation.navigation.AppNavigator
@@ -39,10 +40,15 @@ class MainActivity : AppCompatActivity() {
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
         navController.addOnDestinationChangedListener { _, destination, arguments ->
-            bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings, R.id.nav_booking_success, R.id.nav_booking_details)
-            val tab = when (destination.id) {
+            val inAddCarFlow = destination.hierarchy.any { it.id == R.id.nav_add_car }
+            bottomNav.isVisible = !inAddCarFlow && destination.id !in setOf(
+                R.id.nav_booking, R.id.nav_my_bookings,
+                R.id.nav_booking_success, R.id.nav_booking_details
+            )
+
+            val tab = if (inAddCarFlow) R.id.nav_settings else when (destination.id) {
                 R.id.nav_bookmarks -> R.id.nav_bookmarks
-                R.id.nav_settings, R.id.nav_profile, R.id.nav_add_car, R.id.nav_my_bookings -> R.id.nav_settings
+                R.id.nav_settings, R.id.nav_profile, R.id.nav_my_bookings -> R.id.nav_settings
                 R.id.nav_car_details -> if (arguments?.getBoolean("fromFavorites") == true) R.id.nav_bookmarks else R.id.nav_home
                 R.id.nav_home, R.id.nav_search_result -> R.id.nav_home
                 else -> bottomNav.selectedItemId
