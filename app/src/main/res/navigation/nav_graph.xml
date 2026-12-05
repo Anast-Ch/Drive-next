@@ -84,5 +84,17 @@
             android:name="com.example.myproject.presentation.car.AddCarAddressFragment"
             android:label="@string/add_car_title"
             tools:layout="@layout/fragment_add_car_address" />
+
+        <fragment
+            android:id="@+id/nav_add_car_info"
+            android:name="com.example.myproject.presentation.car.AddCarInfoFragment"
+            android:label="@string/add_car_title"
+            tools:layout="@layout/fragment_add_car_info" />
+
+        <fragment
+            android:id="@+id/nav_add_car_photos"
+            android:name="com.example.myproject.presentation.car.AddCarPhotosFragment"
+            android:label="@string/host_photos_title"
+            tools:layout="@layout/fragment_add_car_photos" />
     </navigation>
 </navigation>

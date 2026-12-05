@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_white"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+
+    <include layout="@layout/include_host_top_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/ivCarPhoto0"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@color/home_header_background"
+                android:contentDescription="@string/host_photo_slot"
+                android:scaleType="center"
+                android:src="@drawable/ic_car_photo_add"
+                app:layout_constraintDimensionRatio="H,3:2"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/ivCarPhoto1"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="4dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/home_header_background"
+                android:contentDescription="@string/host_photo_slot"
+                android:scaleType="center"
+                android:src="@drawable/ic_car_photo_add"
+                app:layout_constraintDimensionRatio="H,3:2"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/ivCarPhoto2"
+                app:layout_constraintTop_toBottomOf="@id/ivCarPhoto0" />
+
+            <ImageView
+                android:id="@+id/ivCarPhoto2"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/home_header_background"
+                android:contentDescription="@string/host_photo_slot"
+                android:scaleType="center"
+                android:src="@drawable/ic_car_photo_add"
+                app:layout_constraintDimensionRatio="H,3:2"
+                app:layout_constraintStart_toEndOf="@id/ivCarPhoto1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivCarPhoto0" />
+
+            <ImageView
+                android:id="@+id/ivCarPhoto3"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginEnd="4dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/home_header_background"
+                android:contentDescription="@string/host_photo_slot"
+                android:scaleType="center"
+                android:src="@drawable/ic_car_photo_add"
+                app:layout_constraintDimensionRatio="H,3:2"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/ivCarPhoto4"
+                app:layout_constraintTop_toBottomOf="@id/ivCarPhoto1" />
+
+            <ImageView
+                android:id="@+id/ivCarPhoto4"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/home_header_background"
+                android:contentDescription="@string/host_photo_slot"
+                android:scaleType="center"
+                android:src="@drawable/ic_car_photo_add"
+                app:layout_constraintDimensionRatio="H,3:2"
+                app:layout_constraintStart_toEndOf="@id/ivCarPhoto3"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivCarPhoto2" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCarPhotosNext"
+        style="@style/Widget.MyProject.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="32dp"
+        android:enabled="false"
+        android:fontFamily="@font/poppins_regular"
+        android:text="@string/btn_next"
+        android:textSize="14sp"
+        app:cornerRadius="8dp" />
+</LinearLayout>

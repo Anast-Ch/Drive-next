@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_white"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+
+    <include layout="@layout/include_host_top_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/montserrat_regular"
+                android:includeFontPadding="false"
+                android:labelFor="@+id/etCarYear"
+                android:lineHeight="20sp"
+                android:text="@string/host_year_label"
+                android:textColor="#404040"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@id/etCarYear"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_field"
+                android:fontFamily="@font/montserrat_regular"
+                android:gravity="center_vertical|start"
+                android:hint="@string/host_year_hint"
+                android:imeOptions="actionNext"
+                android:includeFontPadding="false"
+                android:inputType="number"
+                android:maxLength="4"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textColor="@color/text_primary_color"
+                android:textColorHint="@color/text_secondary_color"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/montserrat_regular"
+                android:includeFontPadding="false"
+                android:labelFor="@+id/etCarBrand"
+                android:lineHeight="20sp"
+                android:text="@string/host_brand_label"
+                android:textColor="#404040"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@id/etCarBrand"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_field"
+                android:fontFamily="@font/montserrat_regular"
+                android:gravity="center_vertical|start"
+                android:hint="@string/host_brand_hint"
+                android:imeOptions="actionNext"
+                android:includeFontPadding="false"
+                android:inputType="textCapWords"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textColor="@color/text_primary_color"
+                android:textColorHint="@color/text_secondary_color"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/montserrat_regular"
+                android:includeFontPadding="false"
+                android:labelFor="@+id/etCarModel"
+                android:lineHeight="20sp"
+                android:text="@string/host_model_label"
+                android:textColor="#404040"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@id/etCarModel"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_field"
+                android:fontFamily="@font/montserrat_regular"
+                android:gravity="center_vertical|start"
+                android:hint="@string/host_model_label"
+                android:imeOptions="actionNext"
+                android:includeFontPadding="false"
+                android:inputType="textCapWords"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textColor="@color/text_primary_color"
+                android:textColorHint="@color/text_secondary_color"
+                android:textSize="14sp" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_input_field">
+
+                <Spinner
+                    android:id="@+id/spinnerCarTransmission"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:contentDescription="@string/host_transmission_hint"
+                    android:paddingEnd="44dp"
+                    android:saveEnabled="false"
+                    android:spinnerMode="dropdown" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_car_dropdown" />
+            </FrameLayout>
+
+            <EditText
+                android:id="@+id/etCarMileage"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_input_field"
+                android:fontFamily="@font/montserrat_regular"
+                android:gravity="center_vertical|start"
+                android:hint="@string/host_mileage_hint"
+                android:imeOptions="actionNext"
+                android:includeFontPadding="false"
+                android:inputType="number"
+                android:maxLength="10"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:singleLine="true"
+                android:textColor="@color/text_primary_color"
+                android:textColorHint="@color/text_secondary_color"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/montserrat_regular"
+                android:includeFontPadding="false"
+                android:labelFor="@+id/etCarDescription"
+                android:lineHeight="20sp"
+                android:text="@string/host_description_label"
+                android:textColor="#404040"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@id/etCarDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_input_field"
+                android:fontFamily="@font/montserrat_regular"
+                android:gravity="top|start"
+                android:hint="@string/host_description_hint"
+                android:imeOptions="actionNone"
+                android:includeFontPadding="false"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minHeight="164dp"
+                android:lineSpacingExtra="4sp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:saveEnabled="false"
+                android:singleLine="false"
+                android:textColor="@color/text_primary_color"
+                android:textColorHint="@color/text_secondary_color"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCarInfoSubmit"
+        style="@style/Widget.MyProject.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="32dp"
+        android:enabled="false"
+        android:fontFamily="@font/poppins_regular"
+        android:text="@string/host_submit"
+        android:textSize="14sp"
+        app:cornerRadius="8dp" />
+</LinearLayout>
