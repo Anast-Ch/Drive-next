@@ -1,5 +1,10 @@
 package com.example.myproject.presentation.registration
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import android.widget.Toast
+import com.example.myproject.data.repository.UserRepository
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -25,7 +30,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.example.myproject.R
-import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.presentation.util.DateUtils
 import com.example.myproject.presentation.validation.InputValidator
 import com.google.android.material.button.MaterialButton
@@ -57,13 +61,13 @@ class SignUpStep3Activity : AppCompatActivity() {
     private lateinit var tvPhotosError: TextView
     private lateinit var btnNext: MaterialButton
 
-    private var email: String = ""
     private var avatarUri: Uri? = null
     private var licensePhotoUri: Uri? = null
     private var passportPhotoUri: Uri? = null
     private var pendingSlot: PhotoSlot? = null
     private var pendingCameraUri: Uri? = null
     private var isRequiredHighlightActive = false
+    private var isSaving = false
 
     private val pickPhoto = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -107,12 +111,8 @@ class SignUpStep3Activity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
-
         setContentView(R.layout.activity_sign_up_step3)
-
-        email = intent.getStringExtra(EXTRA_EMAIL).orEmpty()
 
         restoreState(savedInstanceState)
         findViews()
@@ -120,7 +120,6 @@ class SignUpStep3Activity : AppCompatActivity() {
         applySystemBarsInsets()
         setupTextWatchers()
         setupTouchListeners()
-
         setupClickListeners()
         restoreDatePickerListener()
 
@@ -326,7 +325,7 @@ class SignUpStep3Activity : AppCompatActivity() {
     }
 
     private fun updateNextButtonState() {
-        btnNext.isEnabled = areRequiredFieldsFilled()
+        btnNext.isEnabled = areRequiredFieldsFilled() && !isSaving
     }
 
     private fun setupClickListeners() {
@@ -401,7 +400,6 @@ class SignUpStep3Activity : AppCompatActivity() {
             PhotoSlot.AVATAR -> {
                 avatarUri = uri
                 showAvatar(uri)
-                AuthPreferences(this, email).saveAvatarFromUri(uri)
             }
             PhotoSlot.LICENSE -> licensePhotoUri = uri
             PhotoSlot.PASSPORT -> passportPhotoUri = uri
@@ -493,10 +491,42 @@ class SignUpStep3Activity : AppCompatActivity() {
     }
 
     private fun openNextStep() {
-        AuthPreferences(this, email).saveLicenseNumber(etLicenseNumber.text?.toString().orEmpty())
-        val nextIntent = Intent(this, CongratulationsActivity::class.java)
-            .putExtra(CongratulationsActivity.EXTRA_EMAIL, email)
-        startActivity(nextIntent)
+        if (isSaving) return
+
+        val license = licensePhotoUri ?: return
+        val passport = passportPhotoUri ?: return
+        val issueDate = DateUtils.parse(etIssueDate.text?.toString().orEmpty()) ?: return
+        val firstName = intent.getStringExtra(EXTRA_FIRST_NAME).orEmpty()
+        val lastName = intent.getStringExtra(EXTRA_LAST_NAME).orEmpty()
+        val gender = intent.getStringExtra(EXTRA_GENDER).orEmpty()
+        val birthDate = intent.getStringExtra(EXTRA_BIRTH_DATE).orEmpty()
+        val licenseNumber = etLicenseNumber.text?.toString().orEmpty().trim()
+        val avatar = avatarUri
+
+        isSaving = true
+        btnBack.isEnabled = false
+        updateNextButtonState()
+
+        lifecycleScope.launch {
+            try {
+                UserRepository.registerProfile(
+                    applicationContext, firstName, lastName, gender, birthDate,
+                    licenseNumber, issueDate.toString(), license, passport, avatar
+                )
+                val nextIntent = Intent(this@SignUpStep3Activity, CongratulationsActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(nextIntent)
+                finish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(this@SignUpStep3Activity, "Не удалось сохранить профиль. Повторите попытку.", Toast.LENGTH_LONG).show()
+            } finally {
+                isSaving = false
+                btnBack.isEnabled = true
+                updateNextButtonState()
+            }
+        }
     }
 
     private fun showError(layout: TextInputLayout, message: String) {
@@ -517,7 +547,10 @@ class SignUpStep3Activity : AppCompatActivity() {
     }
 
     companion object {
-        const val EXTRA_EMAIL = "extra_email"
+        const val EXTRA_FIRST_NAME = "extra_first_name"
+        const val EXTRA_LAST_NAME = "extra_last_name"
+        const val EXTRA_GENDER = "extra_gender"
+        const val EXTRA_BIRTH_DATE = "extra_birth_date"
 
         private const val LICENSE_NUMBER_LENGTH = 10
         private const val AVATAR_MAX_SIZE_PX = 480

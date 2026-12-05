@@ -1,65 +1,93 @@
 package com.example.myproject.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.example.myproject.data.local.AppDatabase
-import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.data.local.entity.BookingEntity
-import com.example.myproject.data.model.BookingStatus
+import com.example.myproject.data.remote.BookingDates
+import com.example.myproject.data.remote.BookingDto
+import com.example.myproject.data.remote.SupabaseProvider
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
-class BookingRepository(context: Context, email: String) {
-    private val owner = AuthPreferences.normalizeEmail(email).also { require(it.isNotBlank()) }
+class BookingRepository(context: Context) {
+    private val owner = UserRepository.currentUserId()
     private val dao = AppDatabase.getInstance(context).bookingDao()
+    private val client get() = SupabaseProvider.client
 
     fun observeBookings() = dao.observeAll(owner)
+
     fun observeBooking(id: Long) = dao.observeById(owner, id)
 
-    suspend fun create(booking: BookingEntity): Long = dao.insert(
-        booking.copy(id = 0, ownerEmail = owner, seedKey = null)
-    )
+    private fun checkOwner() = check(UserRepository.currentUserId() == owner)
 
-    suspend fun insertSeeds(bookings: List<BookingEntity>) {
-        require(bookings.all { !it.seedKey.isNullOrBlank() })
-        dao.insertSeeds(bookings.map { it.copy(id = 0, ownerEmail = owner) })
+    // Ответ RPC может быть объектом или массивом из одной записи.
+    private fun decodeBooking(data: String): BookingEntity {
+        val json = Json { ignoreUnknownKeys = true }
+        val element = json.parseToJsonElement(data)
+        val row = if (element is JsonArray) element.single() else element
+        val result = json.decodeFromJsonElement(BookingDto.serializer(), row).toEntity()
+
+        check(result.ownerId == owner)
+        return result
     }
 
-    suspend fun ensureDemoBookings(driverName: String, licenseNumber: String) {
-        val today = LocalDateTime.now().toLocalDate().atTime(8, 0)
-
-        fun seed(key: String, carId: Int, start: LocalDateTime, end: LocalDateTime,
-                 status: BookingStatus, cancelled: LocalDateTime? = null): BookingEntity {
-            val car = requireNotNull(CarRepository.findById(carId))
-            val days = java.time.temporal.ChronoUnit.DAYS.between(start.toLocalDate(), end.toLocalDate())
-
-            return BookingEntity(ownerEmail = owner, carId = carId,
-                startAt = formatDateTime(start), endAt = formatDateTime(end),
-                driverName = driverName, licenseNumber = licenseNumber,
-                pricePerDay = car.pricePerDay, totalPrice = days * (car.pricePerDay + 300L),
-                status = status, cancelledAt = cancelled?.let { formatDateTime(it) }, seedKey = key)
+    private suspend fun cacheConfirmed(booking: BookingEntity) {
+        try {
+            dao.upsert(booking)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Ошибка кэша не отменяет подтверждённую сервером операцию.
+            Log.e("DriveNext", "Booking cache write failed", e)
         }
-
-        insertSeeds(listOf(
-            seed("demo_active", 1, today.plusDays(2), today.plusDays(5), BookingStatus.ACTIVE),
-            seed("demo_completed", 3, today.minusDays(9), today.minusDays(6), BookingStatus.COMPLETED),
-            seed("demo_cancelled", 4, today.minusDays(3), today.plusDays(1), BookingStatus.CANCELLED, today.minusDays(4))
-        ))
     }
 
-    suspend fun completeExpired(): Int = dao.completeExpired(owner, formatDateTime(LocalDateTime.now()))
+    suspend fun create(carId: Int, start: LocalDateTime, end: LocalDateTime): Long = operations.withLock {
+        checkOwner()
 
-    suspend fun cancel(id: Long): Boolean {
-        val now = formatDateTime(LocalDateTime.now())
+        val response = client.postgrest.rpc("create_booking", buildJsonObject {
+            put("p_car_id", carId)
+            put("p_start_at", BookingDates.toServer(start))
+            put("p_end_at", BookingDates.toServer(end))
+        })
+        val booking = decodeBooking(response.data)
+        cacheConfirmed(booking)
+        booking.id
+    }
 
-        dao.completeExpired(owner, now)
-        return dao.cancel(owner, id, now) > 0
+    suspend fun refresh() = operations.withLock {
+        checkOwner()
+        client.postgrest.rpc("complete_expired_bookings")
+
+        val rows = client.from("bookings").select {
+            filter { eq("user_id", owner) }
+        }.decodeList<BookingDto>().map { it.toEntity() }
+
+        checkOwner()
+        dao.replaceAll(owner, rows)
+    }
+
+    suspend fun cancel(id: Long): BookingEntity = operations.withLock {
+        checkOwner()
+
+        val response = client.postgrest.rpc("cancel_booking", buildJsonObject {
+            put("p_booking_id", id)
+        })
+        val booking = decodeBooking(response.data)
+        cacheConfirmed(booking)
+        booking
     }
 
     companion object {
-        // Fixed-width ISO strings can be compared chronologically by SQLite.
-        private val formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss", Locale.ROOT)
-
-        fun formatDateTime(value: LocalDateTime): String = value.format(formatter)
+        private val operations = Mutex()
     }
 }

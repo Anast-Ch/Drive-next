@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab5_catalog_loading">Загрузка…</string>
+    <string name="lab5_favorites_retry">Не удалось загрузить избранное. Нажмите, чтобы повторить.</string>
+</resources>

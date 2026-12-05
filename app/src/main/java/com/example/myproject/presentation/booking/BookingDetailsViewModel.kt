@@ -17,11 +17,10 @@ data class BookingDetailsState(val booking: BookingEntity? = null, val loading: 
 class BookingDetailsViewModel(private val repository: BookingRepository, private val id: Long) : ViewModel() {
     private val _state = MutableStateFlow(BookingDetailsState())
     val state = _state.asStateFlow()
-
     init {
         viewModelScope.launch {
             try {
-                repository.completeExpired()
+                repository.refresh()
                 repository.observeBooking(id).collect { row ->
                     if (row == null || row.status != BookingStatus.ACTIVE) {
                         _state.value = BookingDetailsState(loading = false, closed = true)
@@ -33,13 +32,10 @@ class BookingDetailsViewModel(private val repository: BookingRepository, private
             catch (e: Exception) { _state.value = BookingDetailsState(loading = false, error = "Не удалось загрузить бронирование.") }
         }
     }
-
     fun cancel() {
         val s = _state.value
         if (s.loading || s.saving || s.closed || s.booking == null) return
-
         _state.value = s.copy(saving = true, error = null)
-
         viewModelScope.launch {
             try {
                 repository.cancel(id)

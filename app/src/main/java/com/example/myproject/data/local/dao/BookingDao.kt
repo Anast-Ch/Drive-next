@@ -4,26 +4,32 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.example.myproject.data.local.entity.BookingEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BookingDao {
-    @Query("SELECT * FROM bookings WHERE ownerEmail = :email ORDER BY CASE WHEN status = 'ACTIVE' THEN 0 ELSE 1 END, startAt DESC, id DESC")
-    fun observeAll(email: String): Flow<List<BookingEntity>>
+    @Query("SELECT * FROM bookings WHERE ownerId = :owner ORDER BY CASE WHEN status = 'ACTIVE' THEN 0 ELSE 1 END, startAt DESC, id DESC")
+    fun observeAll(owner: String): Flow<List<BookingEntity>>
 
-    @Query("SELECT * FROM bookings WHERE ownerEmail = :email AND id = :id LIMIT 1")
-    fun observeById(email: String, id: Long): Flow<BookingEntity?>
+    @Query("SELECT * FROM bookings WHERE ownerId = :owner AND id = :id LIMIT 1")
+    fun observeById(owner: String, id: Long): Flow<BookingEntity?>
 
-    @Insert
-    suspend fun insert(booking: BookingEntity): Long
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(booking: BookingEntity)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertSeeds(bookings: List<BookingEntity>): List<Long>
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(bookings: List<BookingEntity>)
 
-    @Query("UPDATE bookings SET status = 'COMPLETED' WHERE ownerEmail = :email AND status = 'ACTIVE' AND endAt <= :now")
-    suspend fun completeExpired(email: String, now: String): Int
+    @Query("DELETE FROM bookings WHERE ownerId = :owner")
+    suspend fun clear(owner: String)
 
-    @Query("UPDATE bookings SET status = 'CANCELLED', cancelledAt = :now WHERE ownerEmail = :email AND id = :id AND status = 'ACTIVE' AND endAt > :now")
-    suspend fun cancel(email: String, id: Long, now: String): Int
+    @Transaction
+    suspend fun replaceAll(owner: String, bookings: List<BookingEntity>) {
+        require(bookings.all { it.ownerId == owner })
+
+        clear(owner)
+        upsertAll(bookings)
+    }
 }

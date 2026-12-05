@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myproject.R
 import com.example.myproject.data.model.Car
+import com.example.myproject.presentation.util.showCarImage
 import com.google.android.material.button.MaterialButton
 
 class CarAdapter(
@@ -51,9 +52,7 @@ class CarAdapter(
             tvPrice.text = "${car.pricePerDay}₽"
             tvTransmission.text = car.transmission
             tvFuel.text = car.fuelType
-
-            ivImage.setImageResource(car.imageRes)
-
+            ivImage.showCarImage(car)
             btnBook.setOnClickListener { onBookClick(car) }
             btnDetails.setOnClickListener { onDetailsClick(car) }
         }

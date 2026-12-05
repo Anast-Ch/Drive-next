@@ -1,5 +1,7 @@
 package com.example.myproject.data.model
 
+import android.graphics.Bitmap
+
 data class Car(
     val id: Int,
     val model: String,
@@ -9,5 +11,6 @@ data class Car(
     val fuelType: String,
     val imageRes: Int,
     val address: String = "",
-    val description: String = ""
+    val description: String = "",
+    val photo: Bitmap? = null
 )

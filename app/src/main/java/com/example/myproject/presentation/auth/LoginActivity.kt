@@ -1,9 +1,10 @@
 package com.example.myproject.presentation.auth
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import android.graphics.Typeface
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.view.View
@@ -20,13 +21,11 @@ import android.content.Intent
 import com.example.myproject.presentation.registration.SignUpStep1Activity
 import com.example.myproject.presentation.validation.InputValidator
 import com.example.myproject.R
-import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.data.repository.UserRepository
 import com.example.myproject.presentation.navigation.AppNavigator
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import java.util.UUID
 
 class LoginActivity : AppCompatActivity() {
 
@@ -41,10 +40,6 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var btnGoogle: MaterialButton
     private lateinit var btnRegister: MaterialButton
 
-    private lateinit var authPreferences: AuthPreferences
-
-    private val handler = Handler(Looper.getMainLooper())
-
     private var isPasswordVisible = false
     private var isRequestInProgress = false
     private var lastPasswordText = ""
@@ -52,25 +47,15 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
-
         setContentView(R.layout.activity_login)
-
-        authPreferences = AuthPreferences(this)
 
         findViews()
         applySystemBarsInsets()
         setupPasswordToggle()
         setupTextWatchers()
-
         setupClickListeners()
         updateLoginButtonState()
-    }
-
-    override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
-        super.onDestroy()
     }
 
     private fun findViews() {
@@ -150,7 +135,7 @@ class LoginActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         btnLogin.setOnClickListener { attemptLogin() }
 
-        btnGoogle.setOnClickListener { signInWithGoogleSimulation() }
+        btnGoogle.setOnClickListener { showGoogleUnavailable() }
 
         btnForgotPassword.setOnClickListener {
             Toast.makeText(this, R.string.login_forgot_stub, Toast.LENGTH_SHORT).show()
@@ -174,51 +159,38 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        performFakeLogin(email, password)
+        performLogin(email, password)
     }
 
     private fun isEmailValid(email: String): Boolean {
         return InputValidator.isEmailValid(email)
     }
 
-    private fun performFakeLogin(email: String, password: String) {
+    private fun performLogin(email: String, password: String) {
         setLoading(true)
 
-        handler.postDelayed({
-            val isSuccess = UserRepository.canLogin(authPreferences, email, password)
-
-            if (isSuccess) {
-                val token = "fake_token_" + UUID.randomUUID().toString()
-                authPreferences.saveSession(token, email)
-                UserRepository.initializeProfile(authPreferences, email)
-                AppNavigator.openMainClearingStack(this)
-            } else {
+        lifecycleScope.launch {
+            try {
+                UserRepository.signIn(email, password)
+                AppNavigator.openAuthenticatedDestination(this@LoginActivity)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showLoginError("Не удалось войти. Проверьте email, пароль и подключение к интернету.")
+            } finally {
                 setLoading(false)
-                showLoginError(getString(R.string.login_error_credentials))
             }
-        }, FAKE_NETWORK_DELAY_MS)
+        }
     }
 
-
-    private fun signInWithGoogleSimulation() {
-        hideKeyboard()
-        hideLoginError()
-        setLoading(true)
-
-        handler.postDelayed({
-            // генерируем фейковый токен и сохраняем его в SharedPreferences.
-            val fakeToken = "google_fake_token_" + UUID.randomUUID().toString()
-            authPreferences.saveSession(fakeToken, UserRepository.GOOGLE_EMAIL)
-            UserRepository.initializeProfile(authPreferences, UserRepository.GOOGLE_EMAIL)
-
-            Toast.makeText(this, R.string.login_google_success, Toast.LENGTH_SHORT).show()
-            AppNavigator.openMainClearingStack(this)
-        }, FAKE_GOOGLE_DELAY_MS)
+    private fun showGoogleUnavailable() {
+        Toast.makeText(this, "Вход через Google пока не настроен", Toast.LENGTH_SHORT).show()
     }
 
     private fun setLoading(loading: Boolean) {
         isRequestInProgress = loading
         btnGoogle.isEnabled = !loading
+        btnRegister.isEnabled = !loading
         updateLoginButtonState()
     }
 
@@ -245,8 +217,4 @@ class LoginActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, root).hide(WindowInsetsCompat.Type.ime())
     }
 
-    companion object {
-        private const val FAKE_NETWORK_DELAY_MS = 1000L
-        private const val FAKE_GOOGLE_DELAY_MS = 1200L
-    }
 }

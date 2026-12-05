@@ -28,8 +28,6 @@
     <string name="login_subtitle">Пожалуйста, введите свои данные</string>
     <string name="login_forgot_password">Забыли пароль?</string>
     <string name="login_google">Войти через Google</string>
-    <string name="login_error_credentials">Неверный адрес электронной почты или пароль.</string>
-    <string name="login_google_success">Вход через Google выполнен (симуляция)</string>
     <string name="login_forgot_stub">Восстановление пароля появится позже</string>
     <string name="signup_title">Создать аккаунт</string>
     <string name="cd_back">Назад</string>
@@ -96,7 +94,7 @@
     <string name="menu_invite_friend">Пригласи друга</string>
     <string name="profile_joined">Присоединился в июле 2024</string>
     <string name="label_google">Google</string>
-    <string name="profile_google_email">ivanov@gmail.com</string>
+    <string name="profile_google_email">—</string>
     <string name="change_password">Поменять пароль</string>
     <string name="logout">Выйти из профиля</string>
     <string name="car_per_day_suffix">" в день"</string>
@@ -108,7 +106,6 @@
     <string name="booking_title">Оформление аренды</string>
     <string name="details_title">Данные об автомобиле</string>
     <string name="my_bookings_title">Мои бронирования</string>
-    <string name="my_bookings_empty">У вас пока нет бронирований</string>
     <string name="add_car_title">Добавление автомобиля</string>
     <string name="add_car_placeholder">Подключение автомобиля появится в следующих версиях</string>
 </resources>

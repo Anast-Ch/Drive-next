@@ -1,5 +1,9 @@
 package com.example.myproject.presentation.registration
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import com.example.myproject.data.repository.UserRepository
 import android.os.Bundle
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
@@ -184,11 +188,23 @@ class SignUpStep1Activity : AppCompatActivity() {
 
     private fun openNextStep() {
         val email = etEmail.text?.toString().orEmpty().trim()
+        val password = etPassword.text?.toString().orEmpty()
+        btnNext.isEnabled = false
 
-        val intent = Intent(this, SignUpStep2Activity::class.java)
-            .putExtra(SignUpStep2Activity.EXTRA_EMAIL, email)
-
-        startActivity(intent)
+        lifecycleScope.launch {
+            try {
+                UserRepository.signUp(email, password)
+                val intent = Intent(this@SignUpStep1Activity, SignUpStep2Activity::class.java)
+                startActivity(intent)
+                finish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showError(tilEmail, "Не удалось создать аккаунт. Если email уже зарегистрирован, войдите в него.")
+            } finally {
+                btnNext.isEnabled = true
+            }
+        }
     }
 
     private fun showError(layout: TextInputLayout, message: String) {

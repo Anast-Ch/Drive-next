@@ -18,6 +18,7 @@ import com.example.myproject.R
 import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.data.local.NetworkConnectivityChecker
 import com.example.myproject.data.repository.FavoritesRepository
+import com.example.myproject.presentation.util.showCarImage
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 
@@ -29,7 +30,6 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         val carId = arguments?.getInt(ARG_CAR_ID, -1) ?: -1
         val context = requireContext().applicationContext
         val email = AuthPreferences(context).getUserEmail()
@@ -37,7 +37,7 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
         val model = ViewModelProvider(this, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                CarDetailsViewModel(carId, FavoritesRepository(context, email),
+                CarDetailsViewModel(carId, FavoritesRepository(),
                     NetworkConnectivityChecker(context)) as T
         })[CarDetailsViewModel::class.java]
         val heart = view.findViewById<ImageButton>(R.id.btnFavorite)
@@ -49,13 +49,16 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
         view.findViewById<View>(R.id.btnRetry).setOnClickListener { model.load() }
         error.findViewById<TextView>(R.id.tvErrorMessage).setText(R.string.lab4_load_error)
         heart.setOnClickListener {
-            if (!model.toggleFavorite()) Toast.makeText(requireContext(), R.string.lab4_favorite_error, Toast.LENGTH_SHORT).show()
+            viewLifecycleOwner.lifecycleScope.launch {
+                if (!model.toggleFavorite()) {
+                    Toast.makeText(requireContext(), R.string.lab4_favorite_error, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
         view.findViewById<View>(R.id.btnBook).setOnClickListener {
             if (model.state.value.car != null && findNavController().currentDestination?.id == R.id.nav_car_details)
                 findNavController().navigate(R.id.nav_booking, Bundle().apply { putInt(ARG_CAR_ID, carId) })
         }
-
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.state.collect { state ->
@@ -63,13 +66,13 @@ class CarDetailsFragment : Fragment(R.layout.fragment_car_details) {
                     error.isVisible = state.error
                     content.isVisible = state.car != null && !state.loading
                     footer.isVisible = content.isVisible
-                    heart.isEnabled = content.isVisible
+                    heart.isEnabled = content.isVisible && !state.favoriteSaving
                     heart.setImageResource(if (state.favorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_outline)
                     heart.contentDescription = getString(if (state.favorite) R.string.lab4_remove_favorite else R.string.lab4_add_favorite)
                     state.car?.let { car ->
                         view.findViewById<ImageView>(R.id.ivCarImage).apply {
-                            setImageResource(car.imageRes)
-                            scaleType = if (car.imageRes == R.drawable.img_car_tesla) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
+                            showCarImage(car)
+                            scaleType = if (car.brand.equals("Tesla", ignoreCase = true) && car.photo != null) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
                         }
                         view.findViewById<TextView>(R.id.tvCarModel).text = "${car.brand} ${car.model}"
                         view.findViewById<TextView>(R.id.tvCarPrice).text = getString(R.string.lab4_daily_price, car.pricePerDay)

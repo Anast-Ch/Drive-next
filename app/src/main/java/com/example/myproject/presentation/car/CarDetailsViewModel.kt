@@ -6,15 +6,19 @@ import com.example.myproject.data.model.Car
 import com.example.myproject.data.local.NetworkConnectivityChecker
 import com.example.myproject.data.repository.CarRepository
 import com.example.myproject.data.repository.FavoritesRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.collect
 
-data class CarDetailsState(val loading: Boolean = true, val car: Car? = null,
-    val favorite: Boolean = false, val error: Boolean = false)
+data class CarDetailsState(
+    val loading: Boolean = true,
+    val car: Car? = null,
+    val favorite: Boolean = false,
+    val error: Boolean = false,
+    val favoriteSaving: Boolean = false
+)
 
 class CarDetailsViewModel(private val carId: Int, private val favorites: FavoritesRepository,
     private val connectivity: NetworkConnectivityChecker) : ViewModel() {
@@ -24,32 +28,46 @@ class CarDetailsViewModel(private val carId: Int, private val favorites: Favorit
 
     init {
         load()
-        viewModelScope.launch {
-            favorites.observeIds().collect { ids ->
-                _state.value = _state.value.copy(favorite = carId in ids)
+    }
+
+    fun load() {
+        if (_state.value.favoriteSaving) return
+        loadingJob?.cancel()
+
+        loadingJob = viewModelScope.launch {
+            _state.value = CarDetailsState()
+
+            try {
+                check(connectivity.isConnected())
+                val car = CarRepository.refresh().firstOrNull { it.id == carId }
+                val favorite = favorites.isFavorite(carId)
+
+                _state.value = CarDetailsState(loading = false, car = car,
+                    favorite = favorite, error = car == null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _state.value = CarDetailsState(loading = false, error = true)
             }
         }
     }
 
-    fun load() {
-        loadingJob?.cancel()
-        loadingJob = viewModelScope.launch {
-            _state.value = CarDetailsState(favorite = favorites.isFavorite(carId))
+    suspend fun toggleFavorite(): Boolean {
+        val current = _state.value
+        if (current.car == null || current.loading || current.favoriteSaving) return false
+        _state.value = current.copy(favoriteSaving = true)
 
-            delay(300)
-
-            val car = if (connectivity.isConnected()) CarRepository.findById(carId) else null
-
-            _state.value = CarDetailsState(loading = false, car = car,
-                favorite = favorites.isFavorite(carId), error = car == null)
-        }
-    }
-
-    fun toggleFavorite(): Boolean {
-        if (_state.value.car == null) return false
         return try {
-            favorites.setFavorite(carId, !favorites.isFavorite(carId))
+            val target = !current.favorite
+            favorites.setFavorite(carId, target)
+            _state.value = current.copy(favorite = target)
             true
-        } catch (_: Exception) { false }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        } finally {
+            _state.value = _state.value.copy(favoriteSaving = false)
+        }
     }
 }

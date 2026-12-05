@@ -5,10 +5,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.myproject.data.model.BookingStatus
 
-@Entity(tableName = "bookings", indices = [Index(value = ["ownerEmail", "seedKey"], unique = true)])
+@Entity(tableName = "bookings", indices = [Index(value = ["ownerId"])])
 data class BookingEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val ownerEmail: String,
+    @PrimaryKey val id: Long,
+    val ownerId: String,
     val carId: Int,
     val startAt: String,
     val endAt: String,
@@ -19,6 +19,5 @@ data class BookingEntity(
     val deposit: Int = 15000,
     val totalPrice: Long,
     val status: BookingStatus = BookingStatus.ACTIVE,
-    val cancelledAt: String? = null,
-    val seedKey: String? = null
+    val cancelledAt: String? = null
 )

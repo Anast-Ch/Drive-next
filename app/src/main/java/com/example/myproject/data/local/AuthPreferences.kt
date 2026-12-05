@@ -1,7 +1,6 @@
 package com.example.myproject.data.local
 
 import android.content.Context
-import android.net.Uri
 import java.io.File
 import java.util.Base64
 import java.util.Locale
@@ -20,20 +19,17 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     private val avatarStorageFile: File?
         get() = ownerEmail()?.let { File(appContext.filesDir, "avatar_${accountKey(it)}.jpg") }
 
-    fun isLoggedIn(): Boolean = !getToken().isNullOrBlank() && !getUserEmail().isNullOrBlank()
-    fun getToken(): String? = prefs.getString("auth_token", null)
     fun getUserEmail(): String? = normalizeEmail(prefs.getString("auth_email", null))
         .takeIf { it.isNotEmpty() }
 
     fun getEmailOrDefault(): String = getUserEmail() ?: "—"
 
-    fun saveSession(token: String, email: String? = null) {
-        prefs.edit().putString("auth_token", token)
-            .putString("auth_email", normalizeEmail(email)).apply()
+    fun setActiveEmail(email: String) {
+        prefs.edit().putString("auth_email", normalizeEmail(email)).apply()
     }
 
     fun clearSession() {
-        prefs.edit().remove("auth_token").remove("auth_email").apply()
+        prefs.edit().remove("auth_email").apply()
     }
 
     fun saveProfile(firstName: String, lastName: String, gender: String) {
@@ -45,27 +41,11 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     fun getLastName(): String? = profilePrefs()?.getString("last_name", null)
     fun getFullName(): String = listOfNotNull(getFirstName(), getLastName())
         .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "—" }
-
     fun getGenderOrDefault(): String = profilePrefs()?.getString("gender", null)
         ?.takeIf { it.isNotBlank() } ?: "—"
 
     fun saveLicenseNumber(number: String) {
         profilePrefs()?.edit()?.putString("license_number", number.trim())?.apply()
-    }
-
-    fun saveGoogleEmail(email: String) {
-        profilePrefs()?.edit()?.putString("google_email", email)?.apply()
-    }
-
-    fun getGoogleEmail(): String? = profilePrefs()?.getString("google_email", null)
-
-    fun hasRegisteredProfile(email: String): Boolean {
-        val normalized = normalizeEmail(email)
-        if (normalized.isEmpty()) return false
-
-        val profile = appContext.getSharedPreferences("profile_${accountKey(normalized)}", Context.MODE_PRIVATE)
-        return !profile.getString("first_name", null).isNullOrBlank() &&
-            !profile.getString("license_number", null).isNullOrBlank()
     }
 
     fun getLicenseNumber(): String? = profilePrefs()?.getString("license_number", null)
@@ -76,15 +56,13 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
 
     fun getLastSearchQuery(): String = profilePrefs()?.getString("last_search_query", null).orEmpty()
 
-    fun saveAvatarFromUri(uri: Uri): Boolean {
-        val file = avatarStorageFile ?: return false
-        return try {
-            val input = appContext.contentResolver.openInputStream(uri) ?: return false
-            input.use { source -> file.outputStream().use { target -> source.copyTo(target) } }
-            true
-        } catch (_: Exception) {
-            false
-        }
+    fun saveAvatarBytes(bytes: ByteArray) {
+        val file = avatarStorageFile ?: return
+        file.writeBytes(bytes)
+    }
+
+    fun clearAvatarCache() {
+        avatarStorageFile?.delete()
     }
 
     fun getAvatarFile(): File? = avatarStorageFile?.takeIf { it.exists() && it.length() > 0L }
@@ -92,7 +70,7 @@ class AuthPreferences(context: Context, private val accountEmail: String? = null
     companion object {
         fun normalizeEmail(email: String?): String = email.orEmpty().trim().lowercase(Locale.ROOT)
 
-        internal fun accountKey(email: String): String = Base64.getUrlEncoder().withoutPadding()
+        private fun accountKey(email: String): String = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(normalizeEmail(email).toByteArray(Charsets.UTF_8))
     }
 }

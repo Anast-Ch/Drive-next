@@ -1,28 +1,40 @@
 package com.example.myproject.data.repository
 
-import android.content.Context
-import android.content.SharedPreferences
-import com.example.myproject.data.local.FavoritesPreferences
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
+import com.example.myproject.data.remote.FavoriteDto
+import com.example.myproject.data.remote.SupabaseProvider
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.Columns
 
-class FavoritesRepository(context: Context, email: String) {
-    private val preferences = FavoritesPreferences(context, email)
+class FavoritesRepository {
+    private val client get() = SupabaseProvider.client
+    private val owner = UserRepository.currentUserId()
 
-    fun getIds(): Set<Int> = preferences.getIds()
-    fun isFavorite(carId: Int): Boolean = carId in getIds()
-    fun setFavorite(carId: Int, favorite: Boolean) = preferences.setFavorite(carId, favorite)
+    suspend fun getIds(): Set<Int> {
+        check(UserRepository.currentUserId() == owner)
 
-    fun observeIds(): Flow<Set<Int>> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-            trySend(preferences.getIds())
+        return client.from("favorites").select(
+            columns = Columns.list("user_id", "car_id")
+        ) {
+            filter { eq("user_id", owner) }
+        }.decodeList<FavoriteDto>().map { it.carId }.toSet()
+    }
+
+    suspend fun isFavorite(carId: Int): Boolean = carId in getIds()
+
+    suspend fun setFavorite(carId: Int, favorite: Boolean) {
+        check(UserRepository.currentUserId() == owner)
+
+        if (favorite) {
+            if (!isFavorite(carId)) {
+                client.from("favorites").insert(FavoriteDto(owner, carId))
+            }
+        } else {
+            client.from("favorites").delete {
+                filter {
+                    eq("user_id", owner)
+                    eq("car_id", carId)
+                }
+            }
         }
-
-        preferences.register(listener)
-        trySend(preferences.getIds())
-
-        awaitClose { preferences.unregister(listener) }
-    }.distinctUntilChanged()
+    }
 }

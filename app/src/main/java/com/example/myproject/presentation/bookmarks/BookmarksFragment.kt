@@ -2,6 +2,7 @@ package com.example.myproject.presentation.bookmarks
 
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -23,13 +24,12 @@ import kotlinx.coroutines.flow.collect
 class BookmarksFragment : Fragment(R.layout.fragment_bookmarks) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         val context = requireContext().applicationContext
-        val email = AuthPreferences(context).getUserEmail() ?: return
+        if (AuthPreferences(context).getUserEmail() == null) return
         val model = ViewModelProvider(this, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                BookmarksViewModel(FavoritesRepository(context, email)) as T
+                BookmarksViewModel(FavoritesRepository()) as T
         })[BookmarksViewModel::class.java]
         val nav = findNavController()
         val adapter = CarAdapter(
@@ -43,16 +43,29 @@ class BookmarksFragment : Fragment(R.layout.fragment_bookmarks) {
             itemLayout = R.layout.item_favorite_car
         )
         val list = view.findViewById<RecyclerView>(R.id.rvFavoriteCars)
-        val empty = view.findViewById<View>(R.id.tvFavoritesEmpty)
+        val empty = view.findViewById<TextView>(R.id.tvFavoritesEmpty)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = adapter
+        empty.setOnClickListener {
+            if (model.state.value.error) {
+                viewLifecycleOwner.lifecycleScope.launch { model.refresh() }
+            }
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.cars.collect { cars ->
-                    adapter.submitList(cars)
-                    empty.isVisible = cars.isEmpty()
-                    list.isVisible = cars.isNotEmpty()
+                launch { model.refresh() }
+                model.state.collect { state ->
+                    adapter.submitList(state.cars)
+                    empty.isVisible = state.loading || state.error || state.cars.isEmpty()
+                    list.isVisible = !state.loading && !state.error && state.cars.isNotEmpty()
+
+                    empty.setText(when {
+                        state.loading -> R.string.lab5_catalog_loading
+                        state.error -> R.string.lab5_favorites_retry
+                        else -> R.string.lab4_empty_favorites
+                    })
+                    empty.isClickable = state.error
                 }
             }
         }

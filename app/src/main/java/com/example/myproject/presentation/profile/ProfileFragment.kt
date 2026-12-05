@@ -1,5 +1,10 @@
 package com.example.myproject.presentation.profile
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import android.widget.Toast
+import com.example.myproject.data.repository.UserRepository
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.os.BundleCompat
@@ -29,6 +34,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     private lateinit var tvGenderValue: TextView
     private lateinit var tvGoogleValue: TextView
     private var cameraUri: Uri? = null
+    private var isBusy = false
 
     private val pickMedia =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -44,8 +50,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Сохраняем Uri камеры при пересоздании фрагмента (поворот экрана).
         cameraUri = savedInstanceState?.let {
             BundleCompat.getParcelable(it, KEY_CAMERA_URI, Uri::class.java)
         }
@@ -58,7 +62,6 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         AppNavigator.applySystemBarInsets(view.findViewById(R.id.root))
 
         authPreferences = AuthPreferences(requireContext())
@@ -88,8 +91,21 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         }
 
         view.findViewById<View>(R.id.tvLogout).setOnClickListener {
-            authPreferences.clearSession()
-            AppNavigator.openLoginClearingStack(requireActivity())
+            if (isBusy) return@setOnClickListener
+            isBusy = true
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    UserRepository.signOut(requireContext())
+                    AppNavigator.openLoginClearingStack(requireActivity())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    Toast.makeText(requireContext(), "Не удалось выйти. Повторите попытку.", Toast.LENGTH_SHORT).show()
+                } finally {
+                    isBusy = false
+                }
+            }
         }
 
         renderProfile()
@@ -97,7 +113,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     override fun onResume() {
         super.onResume()
-        renderProfile()
+        if (::authPreferences.isInitialized) renderProfile()
     }
 
     private fun renderProfile() {
@@ -105,7 +121,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         tvEmailValue.text = authPreferences.getEmailOrDefault()
         tvGenderValue.text = authPreferences.getGenderOrDefault()
         tvPasswordValue.text = getString(R.string.change_password)
-        tvGoogleValue.text = authPreferences.getGoogleEmail() ?: "—"
+        tvGoogleValue.text = getString(R.string.profile_google_email)
         AvatarUtils.applyAvatar(
             ivProfileAvatar,
             authPreferences.getAvatarFile(),
@@ -114,6 +130,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     private fun showPhotoSourceDialog() {
+        if (isBusy) return
+
         val options = arrayOf(
             getString(R.string.photo_source_gallery),
             getString(R.string.photo_source_camera)
@@ -145,12 +163,20 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     private fun applyNewAvatar(uri: Uri) {
-        if (authPreferences.saveAvatarFromUri(uri)) {
-            AvatarUtils.applyAvatar(
-                ivProfileAvatar,
-                authPreferences.getAvatarFile(),
-                R.drawable.ic_avatar_placeholder
-            )
+        if (isBusy || view == null) return
+        isBusy = true
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                UserRepository.updateAvatar(requireContext().applicationContext, uri)
+                renderProfile()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Не удалось сохранить аватар", Toast.LENGTH_SHORT).show()
+            } finally {
+                isBusy = false
+            }
         }
     }
 

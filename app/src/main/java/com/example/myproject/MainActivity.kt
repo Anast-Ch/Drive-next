@@ -18,9 +18,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
-
         setContentView(R.layout.activity_main)
 
         AppNavigator.applySystemBarInsets(findViewById(R.id.main))
@@ -30,13 +28,10 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment.navController
 
         val auth = AuthPreferences(this)
-        auth.getUserEmail()?.let { email ->
+        auth.getUserEmail()?.let {
             lifecycleScope.launch {
                 try {
-                    BookingRepository(applicationContext, email).apply {
-                        ensureDemoBookings(auth.getFullName(), auth.getLicenseNumber().orEmpty())
-                        completeExpired()
-                    }
+                    BookingRepository(applicationContext).refresh()
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) { Log.e("DriveNext", "Booking initialization failed", e) }
             }
@@ -45,7 +40,6 @@ class MainActivity : AppCompatActivity() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
         navController.addOnDestinationChangedListener { _, destination, arguments ->
             bottomNav.isVisible = destination.id !in setOf(R.id.nav_booking, R.id.nav_my_bookings, R.id.nav_booking_success, R.id.nav_booking_details)
-
             val tab = when (destination.id) {
                 R.id.nav_bookmarks -> R.id.nav_bookmarks
                 R.id.nav_settings, R.id.nav_profile, R.id.nav_add_car, R.id.nav_my_bookings -> R.id.nav_settings
@@ -53,7 +47,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home, R.id.nav_search_result -> R.id.nav_home
                 else -> bottomNav.selectedItemId
             }
-
             bottomNav.menu.findItem(tab)?.isChecked = true
         }
 
@@ -69,7 +62,6 @@ class MainActivity : AppCompatActivity() {
             openMenuScreen(item.itemId)
             true
         }
-
         bottomNav.setOnItemReselectedListener { item ->
             openMenuScreen(item.itemId)
         }

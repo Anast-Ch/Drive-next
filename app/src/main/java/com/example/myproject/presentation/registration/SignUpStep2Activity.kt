@@ -10,7 +10,6 @@ import android.widget.ImageButton
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -20,7 +19,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.example.myproject.R
-import com.example.myproject.data.local.AuthPreferences
 import com.example.myproject.presentation.util.DateUtils
 import com.example.myproject.presentation.validation.InputValidator
 import com.google.android.material.button.MaterialButton
@@ -72,9 +70,7 @@ class SignUpStep2Activity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
-
         setContentView(R.layout.activity_sign_up_step2)
 
         isRequiredHighlightActive =
@@ -84,7 +80,6 @@ class SignUpStep2Activity : AppCompatActivity() {
         applySystemBarsInsets()
         setupTextWatchers()
         setupTouchListeners()
-
         setupClickListeners()
         restoreDatePickerListener()
         updateNextButtonState()
@@ -329,8 +324,6 @@ class SignUpStep2Activity : AppCompatActivity() {
     }
 
     private fun openNextStep() {
-        val email = intent.getStringExtra(EXTRA_EMAIL).orEmpty()
-
         val firstName = etFirstName.text?.toString()?.trim().orEmpty()
         val lastName = etLastName.text?.toString()?.trim().orEmpty()
         val gender = if (rbFemale.isChecked) {
@@ -338,14 +331,13 @@ class SignUpStep2Activity : AppCompatActivity() {
         } else {
             getString(R.string.gender_male)
         }
-        AuthPreferences(this, email).saveProfile(
-            firstName = firstName,
-            lastName = lastName,
-            gender = gender
-        )
+        val birthDate = checkNotNull(DateUtils.parse(etBirthDate.text?.toString().orEmpty()))
 
         val nextIntent = Intent(this, SignUpStep3Activity::class.java)
-            .putExtra(SignUpStep3Activity.EXTRA_EMAIL, email)
+            .putExtra(SignUpStep3Activity.EXTRA_FIRST_NAME, firstName)
+            .putExtra(SignUpStep3Activity.EXTRA_LAST_NAME, lastName)
+            .putExtra(SignUpStep3Activity.EXTRA_GENDER, gender)
+            .putExtra(SignUpStep3Activity.EXTRA_BIRTH_DATE, birthDate.toString())
         startActivity(nextIntent)
     }
 
@@ -367,7 +359,6 @@ class SignUpStep2Activity : AppCompatActivity() {
     }
 
     companion object {
-        const val EXTRA_EMAIL = "extra_email"
         private const val DATE_PICKER_TAG = "birth_date_picker"
         private const val KEY_HIGHLIGHT_ACTIVE = "key_highlight_active"
     }

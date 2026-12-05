@@ -1,12 +1,11 @@
 package com.example.myproject.presentation.home
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +16,9 @@ import com.example.myproject.data.model.Car
 import com.example.myproject.data.repository.CarRepository
 import com.example.myproject.presentation.car.CarAdapter
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
@@ -29,7 +31,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private lateinit var tvErrorMessage: TextView
     private lateinit var btnRetry: MaterialButton
     private lateinit var adapter: CarAdapter
-    private val handler = Handler(Looper.getMainLooper())
+    private var loadingJob: Job? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -56,7 +58,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     override fun onDestroyView() {
-        handler.removeCallbacksAndMessages(null)
+        loadingJob?.cancel()
         super.onDestroyView()
     }
 
@@ -80,18 +82,22 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun startLoading() {
+        loadingJob?.cancel()
         showLoader()
-        handler.removeCallbacksAndMessages(null)
-        handler.postDelayed({ loadCars() }, LOADING_DELAY_MS)
-    }
 
-    private fun loadCars() {
-        if (!connectivityChecker.isConnected()) {
-            showError(R.string.error_load_data)
-            return
+        loadingJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                check(connectivityChecker.isConnected())
+                val cars = CarRepository.refresh()
+
+                adapter.submitList(cars)
+                showList()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showError(R.string.error_load_data)
+            }
         }
-        adapter.submitList(CarRepository.getCars())
-        showList()
     }
 
     private fun showLoader() {
@@ -126,6 +132,5 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     companion object {
         const val ARG_QUERY = "query"
         const val ARG_CAR_ID = "carId"
-        private const val LOADING_DELAY_MS = 600L
     }
 }

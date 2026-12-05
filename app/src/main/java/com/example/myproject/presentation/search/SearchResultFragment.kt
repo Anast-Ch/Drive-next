@@ -1,12 +1,11 @@
 package com.example.myproject.presentation.search
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +16,10 @@ import com.example.myproject.data.model.Car
 import com.example.myproject.data.repository.CarRepository
 import com.example.myproject.presentation.car.CarAdapter
 import com.example.myproject.presentation.navigation.AppNavigator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class SearchResultFragment : Fragment(R.layout.fragment_search_result) {
 
@@ -26,8 +29,8 @@ class SearchResultFragment : Fragment(R.layout.fragment_search_result) {
         private const val LOADING_DELAY_MS = 600L
     }
 
-    private val handler = Handler(Looper.getMainLooper())
-    private val searchRunnable = Runnable { runSearch() }
+    private var searchJob: Job? = null
+    private var catalog: List<Car>? = null
 
     private lateinit var authPreferences: AuthPreferences
     private lateinit var connectivityChecker: NetworkConnectivityChecker
@@ -71,20 +74,23 @@ class SearchResultFragment : Fragment(R.layout.fragment_search_result) {
         rvCars.layoutManager = LinearLayoutManager(requireContext())
         rvCars.adapter = adapter
 
-        // Ставим запрос ДО подключения слушателя, чтобы не запустить лишний поиск.
         searchView.setQuery(query, false)
 
         view.findViewById<View>(R.id.btnBack).setOnClickListener {
             findNavController().popBackStack()
         }
-        view.findViewById<View>(R.id.btnRetry).setOnClickListener { startSearch() }
+        view.findViewById<View>(R.id.btnRetry).setOnClickListener {
+            catalog = null
+            startSearch()
+        }
 
         setupSearchView()
         startSearch()
     }
 
     override fun onDestroyView() {
-        handler.removeCallbacksAndMessages(null)
+        searchJob?.cancel()
+        catalog = null
         super.onDestroyView()
     }
 
@@ -104,21 +110,28 @@ class SearchResultFragment : Fragment(R.layout.fragment_search_result) {
     }
 
     private fun startSearch() {
-        handler.removeCallbacks(searchRunnable)
+        searchJob?.cancel()
         showLoader()
-        handler.postDelayed(searchRunnable, LOADING_DELAY_MS)
-    }
+        val requestedQuery = query
 
-    private fun runSearch() {
-        if (!connectivityChecker.isConnected()) {
-            showError(R.string.error_search_offline)
-            return
-        }
-        val results = CarRepository.search(query)
-        if (results.isEmpty()) {
-            showError(R.string.search_no_results)
-        } else {
-            showResults(results)
+        searchJob = viewLifecycleOwner.lifecycleScope.launch {
+            delay(LOADING_DELAY_MS)
+
+            try {
+                check(connectivityChecker.isConnected())
+                val source = catalog ?: CarRepository.refresh().also { catalog = it }
+                val results = CarRepository.search(requestedQuery, source)
+
+                if (results.isEmpty()) {
+                    showError(R.string.search_no_results)
+                } else {
+                    showResults(results)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showError(R.string.error_search_offline)
+            }
         }
     }
 

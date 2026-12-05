@@ -1,9 +1,10 @@
 package com.example.myproject.presentation.splash
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import com.example.myproject.R
 import com.example.myproject.data.local.NetworkConnectivityChecker
@@ -18,9 +19,10 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        Handler(Looper.getMainLooper()).postDelayed({
+        lifecycleScope.launch {
+            delay(splashDelayMillis)
             navigateNext()
-        }, splashDelayMillis)
+        }
     }
 
     private fun navigateNext() {
