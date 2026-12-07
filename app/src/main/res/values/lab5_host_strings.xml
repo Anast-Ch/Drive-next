@@ -30,4 +30,10 @@
     <string name="host_photo_error">Не удалось получить фотографию</string>
     <string name="host_photo_limit">Можно добавить не более 5 фотографий. Добавлено %1$d из %2$d.</string>
     <string name="host_photo_another">Сделать ещё одну фотографию?</string>
+    <string name="host_success_title">Ваш автомобиль добавлен</string>
+    <string name="host_success_description">Поздравляем! Ваш автомобиль одобрен</string>
+    <string name="host_success_home">На главную</string>
+    <string name="host_submission_error">Не удалось сохранить автомобиль. Проверьте подключение и повторите попытку.</string>
+    <string name="host_submission_leave">Сохранение могло завершиться на сервере. Выйти из формы?</string>
+    <string name="host_submission_exit">Выйти</string>
 </resources>

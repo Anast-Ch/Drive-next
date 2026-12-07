@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
             val inAddCarFlow = destination.hierarchy.any { it.id == R.id.nav_add_car }
             bottomNav.isVisible = !inAddCarFlow && destination.id !in setOf(
                 R.id.nav_booking, R.id.nav_my_bookings,
-                R.id.nav_booking_success, R.id.nav_booking_details
+                R.id.nav_booking_success, R.id.nav_booking_details, R.id.nav_add_car_success
             )
 
             val tab = if (inAddCarFlow) R.id.nav_settings else when (destination.id) {

@@ -97,4 +97,10 @@
             android:label="@string/host_photos_title"
             tools:layout="@layout/fragment_add_car_photos" />
     </navigation>
+
+    <fragment
+        android:id="@+id/nav_add_car_success"
+        android:name="com.example.myproject.presentation.car.AddCarSuccessFragment"
+        android:label="@string/host_success_title"
+        tools:layout="@layout/fragment_add_car_success" />
 </navigation>

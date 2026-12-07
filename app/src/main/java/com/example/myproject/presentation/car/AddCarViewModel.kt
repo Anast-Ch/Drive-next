@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myproject.data.local.CarPhotoStorage
+import com.example.myproject.data.repository.CarSubmissionRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -70,6 +71,43 @@ class AddCarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMode
     private val _loadingPhotos = MutableStateFlow(false)
     val loadingPhotos = _loadingPhotos.asStateFlow()
 
+    private val submissionRepository = CarSubmissionRepository()
+    private val _submitting = MutableStateFlow(false)
+    val submitting = _submitting.asStateFlow()
+
+    private val _awaitingFinalization = MutableStateFlow(false)
+    val awaitingFinalization = _awaitingFinalization.asStateFlow()
+
+    private val _submitted = MutableStateFlow(false)
+    val submitted = _submitted.asStateFlow()
+
+    private val _submissionErrors = Channel<Unit>(Channel.BUFFERED)
+    val submissionErrors = _submissionErrors.receiveAsFlow()
+
+    fun submit() {
+        if (_submitting.value || _submitted.value || _loadingPhotos.value) return
+
+        val car = _draft.value
+        val paths = _photos.value.toList()
+        if (!car.isAddressValid || !car.isInfoValid || paths.isEmpty()) return
+
+        _submitting.value = true
+        viewModelScope.launch {
+            try {
+                submissionRepository.submit(car, paths)
+                _submitted.value = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("CarSubmission", "Ошибка сохранения автомобиля", e)
+                _submissionErrors.send(Unit)
+            } finally {
+                _awaitingFinalization.value = submissionRepository.awaitingFinalization
+                _submitting.value = false
+            }
+        }
+    }
+
     private val _photoResults = Channel<PhotoResult>(Channel.BUFFERED)
     val photoResults = _photoResults.receiveAsFlow()
 
@@ -83,7 +121,7 @@ class AddCarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMode
         set(value) { savedStateHandle["pendingCameraPath"] = value }
 
     fun addPhotos(context: Context, uris: List<Uri>, cameraFile: File? = null) {
-        if (_loadingPhotos.value || uris.isEmpty() || remainingPhotos == 0) {
+        if (_awaitingFinalization.value || _submitting.value || _loadingPhotos.value || uris.isEmpty() || remainingPhotos == 0) {
             cameraFile?.delete()
             return
         }
@@ -120,7 +158,7 @@ class AddCarViewModel(private val savedStateHandle: SavedStateHandle) : ViewMode
     }
 
     fun removePhoto(position: Int) {
-        if (_loadingPhotos.value) return
+        if (_awaitingFinalization.value || _submitting.value || _loadingPhotos.value) return
         val path = _photos.value.getOrNull(position) ?: return
 
         updatePhotos(_photos.value.filterIndexed { index, _ -> index != position })
